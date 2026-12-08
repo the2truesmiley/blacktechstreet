@@ -28,6 +28,16 @@ import photo26 from "@/assets/aspire5/riv04111.jpg.asset.json";
 import photo27 from "@/assets/aspire5/riv04108.jpg.asset.json";
 import photo28 from "@/assets/aspire5/riv04105.jpg.asset.json";
 import photo29 from "@/assets/aspire5/riv04101.jpg.asset.json";
+import photo30 from "@/assets/aspire5/riv04097.jpg.asset.json";
+import photo31 from "@/assets/aspire5/riv04094.jpg.asset.json";
+import photo32 from "@/assets/aspire5/riv04091.jpg.asset.json";
+import photo33 from "@/assets/aspire5/riv04088.jpg.asset.json";
+import photo34 from "@/assets/aspire5/riv04085.jpg.asset.json";
+import photo35 from "@/assets/aspire5/riv04082.jpg.asset.json";
+import photo36 from "@/assets/aspire5/riv04081.jpg.asset.json";
+import photo37 from "@/assets/aspire5/riv04079.jpg.asset.json";
+import photo38 from "@/assets/aspire5/riv04073.jpg.asset.json";
+import photo39 from "@/assets/aspire5/riv04069.jpg.asset.json";
 
 export const aspire5Photos = [
   { id: "riv04174", url: photo0.url, filename: "ASPIRE-5-RIV04174.jpg", alt: "Participant in a blue hoodie receiving an ASPIRE AI Workshop certificate" },
@@ -60,4 +70,14 @@ export const aspire5Photos = [
   { id: "riv04108", url: photo27.url, filename: "ASPIRE-5-RIV04108.jpg", alt: "Participant in a dark T-shirt receiving an ASPIRE AI Workshop certificate" },
   { id: "riv04105", url: photo28.url, filename: "ASPIRE-5-RIV04105.jpg", alt: "Participant in glasses and a dark jacket receiving an ASPIRE AI Workshop certificate" },
   { id: "riv04101", url: photo29.url, filename: "ASPIRE-5-RIV04101.jpg", alt: "Participant in a patterned brown dress receiving an ASPIRE AI Workshop certificate" },
+  { id: "riv04097", url: photo30.url, filename: "ASPIRE-5-RIV04097.jpg", alt: "Participant in a mustard cardigan receiving an ASPIRE AI Workshop certificate" },
+  { id: "riv04094", url: photo31.url, filename: "ASPIRE-5-RIV04094.jpg", alt: "Participant in a red T-shirt receiving an ASPIRE AI Workshop certificate" },
+  { id: "riv04091", url: photo32.url, filename: "ASPIRE-5-RIV04091.jpg", alt: "Participant wearing a face mask receiving an ASPIRE AI Workshop certificate" },
+  { id: "riv04088", url: photo33.url, filename: "ASPIRE-5-RIV04088.jpg", alt: "Participant in a blue and white jacket receiving an ASPIRE AI Workshop certificate" },
+  { id: "riv04085", url: photo34.url, filename: "ASPIRE-5-RIV04085.jpg", alt: "Participant in a gold jacket and glasses receiving an ASPIRE AI Workshop certificate" },
+  { id: "riv04082", url: photo35.url, filename: "ASPIRE-5-RIV04082.jpg", alt: "Participant in a pink cardigan receiving an ASPIRE AI Workshop certificate" },
+  { id: "riv04081", url: photo36.url, filename: "ASPIRE-5-RIV04081.jpg", alt: "Participant in a cream coat and colorful scarf receiving an ASPIRE AI Workshop certificate" },
+  { id: "riv04079", url: photo37.url, filename: "ASPIRE-5-RIV04079.jpg", alt: "Two ASPIRE AI Workshop participants posing together after the certificate celebration" },
+  { id: "riv04073", url: photo38.url, filename: "ASPIRE-5-RIV04073.jpg", alt: "ASPIRE AI Workshop participant speaking beside the Langston lectern" },
+  { id: "riv04069", url: photo39.url, filename: "ASPIRE-5-RIV04069.jpg", alt: "ASPIRE AI Workshop attendees watching a presentation at Langston" },
 ];
