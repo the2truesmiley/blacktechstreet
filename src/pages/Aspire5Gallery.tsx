@@ -79,8 +79,8 @@ export default function Aspire5Gallery() {
       <header className="mb-8 border-b border-border pb-8">
         <h1 className="font-display text-4xl font-bold sm:text-6xl">ASPIRE December 5th, 2026 <span className="text-primary">Gallery</span></h1>
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="mb-2 font-medium">Sharing your moment? Tag us.</p>
-            <p className="text-sm text-muted-foreground">@blacktechstreet on Instagram and Facebook.<br />Black Tech Street on LinkedIn.</p>
+          <div><p className="mb-2 font-medium">Sharing your photo? Tag us.</p>
+            <p className="text-sm text-muted-foreground">@blacktechstreet</p>
           </div>
           <SocialTags />
         </div>
