@@ -100,6 +100,7 @@ import photo98 from "@/assets/aspire5/riv03908.jpg.asset.json";
 import photo99 from "@/assets/aspire5/riv03906.jpg.asset.json";
 
 export const aspire5Photos = [
+  { id: "riv03962", url: photo72.url, filename: "ASPIRE-5-RIV03962.jpg", alt: "ASPIRE AI Workshop attendees posing for a group photo in front of the ASPIRE screen at Langston" },
   { id: "riv04174", url: photo0.url, filename: "ASPIRE-5-RIV04174.jpg", alt: "Participant in a blue hoodie receiving an ASPIRE AI Workshop certificate" },
   { id: "riv04178", url: photo1.url, filename: "ASPIRE-5-RIV04178.jpg", alt: "Participant in red receiving an ASPIRE AI Workshop certificate" },
   { id: "riv04185", url: photo2.url, filename: "ASPIRE-5-RIV04185.jpg", alt: "Participant wearing a cap receiving an ASPIRE AI Workshop certificate" },
@@ -172,7 +173,6 @@ export const aspire5Photos = [
   { id: "riv03983", url: photo69.url, filename: "ASPIRE-5-RIV03983.jpg", alt: "ASPIRE AI Workshop participant in a mustard cardigan sharing ideas with teammates" },
   { id: "riv03976", url: photo70.url, filename: "ASPIRE-5-RIV03976.jpg", alt: "ASPIRE AI Workshop participants talking together with laptops open around their table" },
   { id: "riv03972", url: photo71.url, filename: "ASPIRE-5-RIV03972.jpg", alt: "ASPIRE AI Workshop participants listening to a standing teammate during a table discussion" },
-  { id: "riv03962", url: photo72.url, filename: "ASPIRE-5-RIV03962.jpg", alt: "ASPIRE AI Workshop attendees posing for a group photo in front of the ASPIRE screen at Langston" },
   { id: "riv03953", url: photo73.url, filename: "ASPIRE-5-RIV03953.jpg", alt: "ASPIRE AI Workshop participants in red and navy working at laptops in the classroom" },
   { id: "riv03950", url: photo74.url, filename: "ASPIRE-5-RIV03950.jpg", alt: "ASPIRE AI Workshop attendees seated with laptops and watching the front of the classroom" },
   { id: "riv03947", url: photo75.url, filename: "ASPIRE-5-RIV03947.jpg", alt: "ASPIRE AI Workshop attendees working at classroom tables with laptops" },
