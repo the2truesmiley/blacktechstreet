@@ -93,6 +93,11 @@ import photo91 from "@/assets/aspire5/riv03916.jpg.asset.json";
 import photo92 from "@/assets/aspire5/riv03915.jpg.asset.json";
 import photo93 from "@/assets/aspire5/riv03914.jpg.asset.json";
 import photo94 from "@/assets/aspire5/riv03913.jpg.asset.json";
+import photo95 from "@/assets/aspire5/riv03912.jpg.asset.json";
+import photo96 from "@/assets/aspire5/riv03911.jpg.asset.json";
+import photo97 from "@/assets/aspire5/riv03909.jpg.asset.json";
+import photo98 from "@/assets/aspire5/riv03908.jpg.asset.json";
+import photo99 from "@/assets/aspire5/riv03906.jpg.asset.json";
 
 export const aspire5Photos = [
   { id: "riv04174", url: photo0.url, filename: "ASPIRE-5-RIV04174.jpg", alt: "Participant in a blue hoodie receiving an ASPIRE AI Workshop certificate" },
@@ -190,4 +195,9 @@ export const aspire5Photos = [
   { id: "riv03915", url: photo92.url, filename: "ASPIRE-5-RIV03915.jpg", alt: "ASPIRE AI Workshop participant in a blue sweater using a tablet at a classroom table" },
   { id: "riv03914", url: photo93.url, filename: "ASPIRE-5-RIV03914.jpg", alt: "ASPIRE AI Workshop attendees watching the front of the classroom with laptops open" },
   { id: "riv03913", url: photo94.url, filename: "ASPIRE-5-RIV03913.jpg", alt: "ASPIRE AI Workshop participants seated with laptops during a classroom session at Langston" },
+  { id: "riv03912", url: photo95.url, filename: "ASPIRE-5-RIV03912.jpg", alt: "ASPIRE AI Workshop attendees listening and sharing ideas from their classroom tables" },
+  { id: "riv03911", url: photo96.url, filename: "ASPIRE-5-RIV03911.jpg", alt: "ASPIRE AI Workshop participants in red and navy talking during a classroom session" },
+  { id: "riv03909", url: photo97.url, filename: "ASPIRE-5-RIV03909.jpg", alt: "View from the front of the Langston classroom as ASPIRE AI Workshop attendees watch a presenter" },
+  { id: "riv03908", url: photo98.url, filename: "ASPIRE-5-RIV03908.jpg", alt: "ASPIRE AI Workshop presenter in a white polo addressing a classroom of attendees with laptops" },
+  { id: "riv03906", url: photo99.url, filename: "ASPIRE-5-RIV03906.jpg", alt: "ASPIRE AI Workshop presenter speaking beside a projected slide and the Langston lectern" },
 ];
