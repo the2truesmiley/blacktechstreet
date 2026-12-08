@@ -38,6 +38,11 @@ import photo36 from "@/assets/aspire5/riv04081.jpg.asset.json";
 import photo37 from "@/assets/aspire5/riv04079.jpg.asset.json";
 import photo38 from "@/assets/aspire5/riv04073.jpg.asset.json";
 import photo39 from "@/assets/aspire5/riv04069.jpg.asset.json";
+import photo40 from "@/assets/aspire5/riv04065.jpg.asset.json";
+import photo41 from "@/assets/aspire5/riv04064.jpg.asset.json";
+import photo42 from "@/assets/aspire5/riv04060.jpg.asset.json";
+import photo43 from "@/assets/aspire5/riv04055.jpg.asset.json";
+import photo44 from "@/assets/aspire5/riv04052.jpg.asset.json";
 
 export const aspire5Photos = [
   { id: "riv04174", url: photo0.url, filename: "ASPIRE-5-RIV04174.jpg", alt: "Participant in a blue hoodie receiving an ASPIRE AI Workshop certificate" },
@@ -80,4 +85,9 @@ export const aspire5Photos = [
   { id: "riv04079", url: photo37.url, filename: "ASPIRE-5-RIV04079.jpg", alt: "Two ASPIRE AI Workshop participants posing together after the certificate celebration" },
   { id: "riv04073", url: photo38.url, filename: "ASPIRE-5-RIV04073.jpg", alt: "ASPIRE AI Workshop participant speaking beside the Langston lectern" },
   { id: "riv04069", url: photo39.url, filename: "ASPIRE-5-RIV04069.jpg", alt: "ASPIRE AI Workshop attendees watching a presentation at Langston" },
+  { id: "riv04065", url: photo40.url, filename: "ASPIRE-5-RIV04065.jpg", alt: "ASPIRE AI Workshop attendees listening to speakers at Langston" },
+  { id: "riv04064", url: photo41.url, filename: "ASPIRE-5-RIV04064.jpg", alt: "Two ASPIRE AI Workshop speakers presenting at the Langston lectern" },
+  { id: "riv04060", url: photo42.url, filename: "ASPIRE-5-RIV04060.jpg", alt: "ASPIRE AI Workshop presentation viewed from the audience at Langston" },
+  { id: "riv04055", url: photo43.url, filename: "ASPIRE-5-RIV04055.jpg", alt: "Five ASPIRE AI Workshop participants posing together in front of the ASPIRE backdrop" },
+  { id: "riv04052", url: photo44.url, filename: "ASPIRE-5-RIV04052.jpg", alt: "ASPIRE AI Workshop attendees watching a group presentation at Langston" },
 ];
