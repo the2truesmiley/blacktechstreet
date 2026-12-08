@@ -1,6 +1,7 @@
 # AGENTS.md
 
 - Dedicated event albums use CDN pointer-backed photo data and prepare original image blobs before a separate download click. Why: downloads retain user activation on mobile and event albums do not depend on the general gallery feed.
+- The December album grid uses a separate CDN WebP preview map; only the first preview is eager/high priority, while enlarged views and downloads use original URLs. Why: phone browsing transfers less data without reducing downloadable photo quality.
 - December gallery entries and site highlights derive from the dedicated album data; merge them with the main gallery's remote feed at presentation time. Why: all surfaces reuse the same originals without duplicate storage records or dependence on a feed request.
 
 - Homepage event invitations use a campaign flag enabled only after approval and an explicit preview query; persist a campaign-specific seen marker before opening, defer while entering data or in hidden tabs, and stop at event start. Why: review must precede activation and returning visitors must not receive repeat interruptions.
