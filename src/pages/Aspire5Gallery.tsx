@@ -91,8 +91,7 @@ export default function Aspire5Gallery() {
             <img src={photo.url} alt={photo.alt} width="1920" height="1280" loading={index < 3 ? 'eager' : 'lazy'} className="aspect-[3/2] w-full object-contain" />
             <span className="absolute bottom-3 right-3 rounded-md bg-background/80 p-2 text-foreground"><Maximize2 /></span>
           </Button>
-          <figcaption className="mt-3 flex items-center justify-between gap-2">
-            <span className="text-sm text-muted-foreground">Photo {String(index + 1).padStart(2, '0')}</span>
+          <figcaption className="mt-3 flex items-center justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => prepareDownload(index)} aria-label={`Download photo ${index + 1}`}><Download />Download</Button>
           </figcaption>
         </figure>)}
@@ -101,7 +100,7 @@ export default function Aspire5Gallery() {
     <Dialog open={!!activePhoto} onOpenChange={open => { if (!open) setActiveIndex(null); }}>
       <DialogContent className="max-h-[95dvh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-lg p-4 pt-12" >
         {activePhoto && <>
-          <DialogTitle>ASPIRE 5 · Photo {(activeIndex ?? 0) + 1} of {aspire5Photos.length}</DialogTitle>
+          <DialogTitle>ASPIRE 5 Gallery</DialogTitle>
           <DialogDescription className="sr-only">{activePhoto.alt}</DialogDescription>
           <img src={activePhoto.url} alt={activePhoto.alt} className="max-h-[60dvh] w-full object-contain" />
           <div className="flex items-center justify-between gap-2">
