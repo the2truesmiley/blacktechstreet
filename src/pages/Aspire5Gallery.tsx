@@ -27,7 +27,7 @@ function SocialTags() {
 }
 
 export default function Aspire5Gallery() {
-  useSEO({ title: 'ASPIRE 5 Gallery | Black Tech Street', description: 'View and download photos from the ASPIRE 5 AI Workshop certificate celebration. Tag Black Tech Street when you share your photos.', canonical: 'https://blacktechstreet.ai/aspiredec5gallery' });
+  useSEO({ title: 'ASPIRE December 5th, 2026 Gallery | Black Tech Street', description: 'View and download photos from the ASPIRE AI Workshop on December 5th, 2026. Tag Black Tech Street when you share your photos.', canonical: 'https://blacktechstreet.ai/aspiredec5gallery' });
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [downloadIndex, setDownloadIndex] = useState<number | null>(null);
   const [file, setFile] = useState<Blob | null>(null);
@@ -77,8 +77,7 @@ export default function Aspire5Gallery() {
     <main className="mx-auto max-w-6xl px-5 pb-16 pt-28 sm:pt-32">
       <Button asChild variant="link" className="mb-5 h-auto p-0"><Link to="/gallery"><ArrowLeft />All galleries</Link></Button>
       <header className="mb-8 border-b border-border pb-8">
-        <h1 className="font-display text-4xl font-bold sm:text-6xl">ASPIRE 5 <span className="text-primary">Gallery</span></h1>
-        <p className="mt-4 text-lg text-muted-foreground">ASPIRE AI Workshop · Certificate celebration · {aspire5Photos.length} photos</p>
+        <h1 className="font-display text-4xl font-bold sm:text-6xl">ASPIRE December 5th, 2026 <span className="text-primary">Gallery</span></h1>
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div><p className="mb-2 font-medium">Sharing your moment? Tag us.</p>
             <p className="text-sm text-muted-foreground">@blacktechstreet on Instagram and Facebook.<br />Black Tech Street on LinkedIn.</p>
@@ -101,7 +100,7 @@ export default function Aspire5Gallery() {
     <Dialog open={!!activePhoto} onOpenChange={open => { if (!open) setActiveIndex(null); }}>
       <DialogContent className="max-h-[95dvh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-lg p-4 pt-16 [&>button]:h-11 [&>button]:w-11" >
         {activePhoto && <>
-          <DialogTitle>ASPIRE 5 Gallery</DialogTitle>
+          <DialogTitle>ASPIRE December 5th, 2026 Gallery</DialogTitle>
           <DialogDescription className="sr-only">{activePhoto.alt}</DialogDescription>
           <img src={activePhoto.url} alt={activePhoto.alt} className="max-h-[60dvh] w-full object-contain" />
           <div className="flex items-center justify-between gap-2">
