@@ -1,3 +1,9 @@
+# ASPIRE 5 gallery
+
+- [x] Create a dedicated page using all ten uploaded photos.
+- [x] Add original-photo downloads with social tagging prompts.
+- [x] Verify photo viewing, downloads, and phone/desktop layouts.
+
 # December ASPIRE invitation
 
 - [x] Confirm existing December 5 event page and venue details.

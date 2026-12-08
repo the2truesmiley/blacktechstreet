@@ -1,5 +1,7 @@
 # AGENTS.md
 
+- Dedicated event albums use CDN pointer-backed photo data and prepare original image blobs before a separate download click. Why: downloads retain user activation on mobile and event albums do not depend on the general gallery feed.
+
 - Homepage event invitations use a campaign flag enabled only after approval and an explicit preview query; persist a campaign-specific seen marker before opening, defer while entering data or in hidden tabs, and stop at event start. Why: review must precede activation and returning visitors must not receive repeat interruptions.
 - Nearby-city workshop pages share one page and city data array, including static preview metadata; all directions and registrations point to the actual event venue and form. Why: location targeting must never imply a separate event in each city.
 - December event metadata and structured data share one data module; the route HTML renderer supplies visible pre-JavaScript details in generated route HTML. Why: crawlers and visitors without JavaScript need the same verified date, venue, and registration destination as the React page.

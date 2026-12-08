@@ -29,6 +29,7 @@ const FreeAiTrainingFaq = lazy(() => import("./pages/FreeAiTrainingFaq"));
 const Partners = lazy(() => import("./pages/Partners"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Gallery = lazy(() => import("./pages/Gallery"));
+const Aspire5Gallery = lazy(() => import("./pages/Aspire5Gallery"));
 const News = lazy(() => import("./pages/News"));
 const GEMInvite = lazy(() => import("./pages/GEMInvite"));
 const Donate = lazy(() => import("./pages/Donate"));
@@ -95,6 +96,7 @@ const App = () => (
             <Route path="/partners" element={<Partners />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/gallery" element={<Gallery />} />
+            <Route path="/aspire5gallery" element={<Aspire5Gallery />} />
             <Route path="/news" element={<News />} />
             <Route path="/GEMinvite" element={<GEMInvite />} />
             <Route path="/donate" element={<Donate />} />
