@@ -15,6 +15,8 @@ import { ResourceUnlockCard } from '@/components/email/ResourceUnlockCard';
 import { Footer } from '@/components/timeline/Footer';
 import { BackToTopButton } from '@/components/timeline/BackToTopButton';
 import { useSEO } from '@/hooks/useSEO';
+import { Link } from 'react-router-dom';
+import { decemberHighlights } from '@/data/decemberGallery';
 
 const Index = () => {
   useSEO({
@@ -75,6 +77,18 @@ const Index = () => {
 
       {/* Main content */}
       <main className="relative z-10 px-5 pb-20 max-w-5xl mx-auto">
+        <section className="py-14" aria-labelledby="december-photos-heading">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div><h2 id="december-photos-heading" className="font-display text-2xl sm:text-3xl font-bold">ASPIRE AI Workshop in action</h2><p className="mt-2 text-muted-foreground">December 5, 2026 · Learning, collaboration, and celebration.</p></div>
+            <Link to="/aspiredec5gallery" className="text-primary font-medium underline underline-offset-4">View all 100 photos</Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-3">
+            {decemberHighlights.map((photo, index) => <figure key={photo.id} className="overflow-hidden rounded-xl border border-border bg-card/60">
+              <Link to="/aspiredec5gallery" aria-label={`View December 5 ${['group photo', 'collaboration photos', 'training photos'][index]}`}><img src={photo.url} alt={photo.alt} loading="lazy" className="aspect-[3/2] w-full object-cover" /></Link>
+              <figcaption className="p-4 text-sm font-medium">{['Celebrating together', 'Learning with each other', 'Hands-on AI training'][index]}</figcaption>
+            </figure>)}
+          </div>
+        </section>
         {/* Testimonials */}
         <TestimonialsSection />
 

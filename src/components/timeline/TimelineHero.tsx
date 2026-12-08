@@ -4,14 +4,14 @@ import { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import logoCircuit from '@/assets/logo_b_circuit.png';
 
-// Hero slideshow photos — curated 12-shot selection
+// Hero slideshow photos: December workshop highlights alongside earlier events
 // Tells the full BTS story: leadership → scale → teaching → community → achievement → mentorship
-import heroImg1  from '@/assets/gallery/tyrance-speaking.jpg';
-import heroImg2  from '@/assets/gallery/jun-2025-attendees-auditorium.jpg';
-import heroImg3  from '@/assets/gallery/sep-2025-aspire-presenting.jpg';
-import heroImg4  from '@/assets/gallery/sep-2025-women-collaborating.jpg';
-import heroImg5  from '@/assets/gallery/dec-2025-tyrance-presenting.jpg';
-import heroImg6  from '@/assets/gallery/dec-2025-participants-learning.jpg';
+import heroImg1 from '@/assets/aspire5/riv03962.jpg.asset.json';
+import heroImg2 from '@/assets/aspire5/riv04024.jpg.asset.json';
+import heroImg3 from '@/assets/aspire5/riv03906.jpg.asset.json';
+import heroImg4 from '@/assets/aspire5/riv03920.jpg.asset.json';
+import heroImg5 from '@/assets/aspire5/riv04055.jpg.asset.json';
+import heroImg6 from '@/assets/aspire5/riv03925.jpg.asset.json';
 import heroImg7  from '@/assets/gallery/jan-2026-students-learning-001.jpg';
 import heroImg8  from '@/assets/gallery/sep-2025-group-laptops.jpg';
 import heroImg9  from '@/assets/gallery/jan-2026-cert-group-001.jpg';
@@ -27,12 +27,12 @@ interface HeroSlide {
 }
 
 const heroSlides: HeroSlide[] = [
-  { src: heroImg1,  alt: 'Tyrance Billingsley II, Founder and CEO of Black Tech Street, speaking on stage in Tulsa', position: 'center 20%', kenBurns: { scaleStart: 1.08, scaleEnd: 1.0,  xStart: '0%',  xEnd: '1%',   yStart: '1%',  yEnd: '0%'   } },
-  { src: heroImg2,  alt: 'A full auditorium of attendees at a Black Tech Street ASPIRE AI Workshop', position: 'center 30%', kenBurns: { scaleStart: 1.0,  scaleEnd: 1.07, xStart: '1%',  xEnd: '-1%',  yStart: '0%',  yEnd: '1%'   } },
-  { src: heroImg3,  alt: 'An instructor presenting AI training at an ASPIRE AI Workshop in Greenwood', position: 'center 22%', kenBurns: { scaleStart: 1.06, scaleEnd: 1.0,  xStart: '-1%', xEnd: '0%',   yStart: '1%',  yEnd: '0%'   } },
-  { src: heroImg4,  alt: 'Women collaborating on laptops during an ASPIRE AI Workshop session', position: 'center 35%', kenBurns: { scaleStart: 1.0,  scaleEnd: 1.08, xStart: '0%',  xEnd: '-1%',  yStart: '0%',  yEnd: '1%'   } },
-  { src: heroImg5,  alt: 'Tyrance Billingsley II presenting to workshop participants in Tulsa', position: 'center 18%', kenBurns: { scaleStart: 1.08, scaleEnd: 1.0,  xStart: '-1%', xEnd: '1%',   yStart: '1%',  yEnd: '0%'   } },
-  { src: heroImg6,  alt: 'Participants learning generative AI tools at a Black Tech Street workshop', position: 'center 32%', kenBurns: { scaleStart: 1.0,  scaleEnd: 1.07, xStart: '1%',  xEnd: '0%',   yStart: '0%',  yEnd: '-1%'  } },
+  { src: heroImg1.url,  alt: 'ASPIRE AI Workshop attendees celebrating together at Langston on December 5, 2026', position: 'center 20%', kenBurns: { scaleStart: 1.08, scaleEnd: 1.0,  xStart: '0%',  xEnd: '1%',   yStart: '1%',  yEnd: '0%'   } },
+  { src: heroImg2.url,  alt: 'ASPIRE AI Workshop participants collaborating on laptops at Langston on December 5, 2026', position: 'center 30%', kenBurns: { scaleStart: 1.0,  scaleEnd: 1.07, xStart: '1%',  xEnd: '-1%',  yStart: '0%',  yEnd: '1%'   } },
+  { src: heroImg3.url,  alt: 'An ASPIRE AI Workshop presenter leading hands-on training at Langston on December 5, 2026', position: 'center 22%', kenBurns: { scaleStart: 1.06, scaleEnd: 1.0,  xStart: '-1%', xEnd: '0%',   yStart: '1%',  yEnd: '0%'   } },
+  { src: heroImg4.url,  alt: 'ASPIRE AI Workshop participants working side by side on laptops on December 5, 2026', position: 'center 35%', kenBurns: { scaleStart: 1.0,  scaleEnd: 1.08, xStart: '0%',  xEnd: '-1%',  yStart: '0%',  yEnd: '1%'   } },
+  { src: heroImg5.url,  alt: 'Five ASPIRE AI Workshop participants celebrating together on December 5, 2026', position: 'center 18%', kenBurns: { scaleStart: 1.08, scaleEnd: 1.0,  xStart: '-1%', xEnd: '1%',   yStart: '1%',  yEnd: '0%'   } },
+  { src: heroImg6.url,  alt: 'A classroom of ASPIRE AI Workshop attendees learning AI tools at Langston on December 5, 2026', position: 'center 32%', kenBurns: { scaleStart: 1.0,  scaleEnd: 1.07, xStart: '1%',  xEnd: '0%',   yStart: '0%',  yEnd: '-1%'  } },
   { src: heroImg7,  alt: 'Students working through hands-on AI exercises at an ASPIRE AI Workshop', position: 'center 38%', kenBurns: { scaleStart: 1.07, scaleEnd: 1.0,  xStart: '0%',  xEnd: '-1%',  yStart: '-1%', yEnd: '1%'   } },
   { src: heroImg8,  alt: 'A group of workshop attendees working together on laptops', position: 'center 38%', kenBurns: { scaleStart: 1.0,  scaleEnd: 1.08, xStart: '-1%', xEnd: '1%',   yStart: '1%',  yEnd: '0%'   } },
   { src: heroImg9,  alt: 'Graduates holding certificates after completing an ASPIRE AI Workshop', position: 'center 22%', kenBurns: { scaleStart: 1.08, scaleEnd: 1.0,  xStart: '1%',  xEnd: '-1%',  yStart: '0%',  yEnd: '1%'   } },

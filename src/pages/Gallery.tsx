@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import { useSEO } from '@/hooks/useSEO';
 import { thumbUrl } from '@/lib/imageUrl';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { decemberGalleryPhotos } from '@/data/decemberGallery';
 
 export default function Gallery() {
   useSEO({
@@ -22,8 +23,9 @@ export default function Gallery() {
   const [activeTag, setActiveTag] = useState('All');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const { data: photos, isLoading, error } = useGalleryPhotos();
-  const tags = useGalleryTags(photos);
-  const filteredPhotos = filterPhotosByTag(photos, activeTag);
+  const allPhotos = useMemo(() => [...decemberGalleryPhotos, ...(photos ?? [])], [photos]);
+  const tags = useGalleryTags(allPhotos);
+  const filteredPhotos = filterPhotosByTag(allPhotos, activeTag);
   const activePhoto = activeIndex === null ? null : filteredPhotos[activeIndex] ?? null;
 
   const step = (delta: number) => {
@@ -61,7 +63,7 @@ export default function Gallery() {
       {/* Tag Filter */}
       <section className="mx-auto max-w-6xl px-5 pb-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-5">
-          <div><h2 className="text-xl font-semibold">ASPIRE 5 Gallery</h2><p className="mt-1 text-sm text-muted-foreground">Certificate celebration photos</p></div>
+          <div><h2 className="text-xl font-semibold">ASPIRE AI Workshop · December 5</h2><p className="mt-1 text-sm text-muted-foreground">100 photos · Workshop sessions and certificate celebration · Download originals in the event album</p></div>
           <Button asChild><Link to="/aspiredec5gallery">View photos <ChevronRight /></Link></Button>
         </div>
       </section>
@@ -76,7 +78,7 @@ export default function Gallery() {
             {tags.map((tag) => (
               <button
                 key={tag}
-                onClick={() => setActiveTag(tag)}
+                onClick={() => { setActiveTag(tag); setActiveIndex(null); }}
                 className={cn(
                   "px-5 py-2 rounded-full text-sm font-medium transition-all duration-300",
                   activeTag === tag
@@ -94,11 +96,11 @@ export default function Gallery() {
       {/* Gallery Grid */}
       <section className="px-5 pb-20">
         <div className="max-w-6xl mx-auto">
-          {isLoading ? (
+          {isLoading && !allPhotos.length ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
-          ) : error ? (
+          ) : error && !allPhotos.length ? (
             <div className="text-center py-20 text-muted-foreground">
               Failed to load gallery photos
             </div>

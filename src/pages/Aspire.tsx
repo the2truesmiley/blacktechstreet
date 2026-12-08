@@ -5,7 +5,7 @@ import { TopNavBar } from '@/components/timeline/TopNavBar';
 import { Footer } from '@/components/timeline/Footer';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Lightbulb, Target, Zap, Users, Brain } from 'lucide-react';
-import teamGroupPhoto from '@/assets/team_group_photo.jpg';
+import { decemberHighlights } from '@/data/decemberGallery';
 import btsLogo from '@/assets/logo_b_circuit.png';
 import { useSEO } from '@/hooks/useSEO';
 
@@ -180,8 +180,8 @@ const Aspire = () => {
               <div className="relative">
                 <div className="absolute -left-4 -top-4 w-full h-full bg-primary/20 rounded-lg" />
                 <img 
-                  src={teamGroupPhoto}
-                  alt="ASPIRE participants group photo"
+                  src={decemberHighlights[0].url}
+                  alt={decemberHighlights[0].alt}
                   loading="lazy"
                   className="relative z-10 w-full h-auto rounded-lg shadow-xl object-cover"
                 />
