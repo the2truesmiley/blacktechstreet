@@ -26,7 +26,7 @@ function SocialTags() {
 }
 
 export default function Aspire5Gallery() {
-  useSEO({ title: 'ASPIRE 5 Gallery | Black Tech Street', description: 'View and download photos from the ASPIRE 5 AI Workshop certificate celebration. Tag Black Tech Street when you share your photos.', canonical: 'https://blacktechstreet.ai/aspire5gallery' });
+  useSEO({ title: 'ASPIRE 5 Gallery | Black Tech Street', description: 'View and download photos from the ASPIRE 5 AI Workshop certificate celebration. Tag Black Tech Street when you share your photos.', canonical: 'https://blacktechstreet.ai/aspiredec5gallery' });
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [downloadIndex, setDownloadIndex] = useState<number | null>(null);
   const [file, setFile] = useState<Blob | null>(null);

@@ -62,7 +62,7 @@ export default function Gallery() {
       <section className="mx-auto max-w-6xl px-5 pb-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-5">
           <div><h2 className="text-xl font-semibold">ASPIRE 5 Gallery</h2><p className="mt-1 text-sm text-muted-foreground">Certificate celebration photos</p></div>
-          <Button asChild><Link to="/aspire5gallery">View photos <ChevronRight /></Link></Button>
+          <Button asChild><Link to="/aspiredec5gallery">View photos <ChevronRight /></Link></Button>
         </div>
       </section>
       <section className="px-5 pb-8">

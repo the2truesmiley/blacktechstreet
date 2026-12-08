@@ -96,7 +96,8 @@ const App = () => (
             <Route path="/partners" element={<Partners />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/gallery" element={<Gallery />} />
-            <Route path="/aspire5gallery" element={<Aspire5Gallery />} />
+            <Route path="/aspiredec5gallery" element={<Aspire5Gallery />} />
+            <Route path="/aspire5gallery" element={<Navigate to="/aspiredec5gallery" replace />} />
             <Route path="/news" element={<News />} />
             <Route path="/GEMinvite" element={<GEMInvite />} />
             <Route path="/donate" element={<Donate />} />
