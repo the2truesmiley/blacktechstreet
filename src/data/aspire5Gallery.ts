@@ -83,6 +83,16 @@ import photo81 from "@/assets/aspire5/riv03934.jpg.asset.json";
 import photo82 from "@/assets/aspire5/riv03930.jpg.asset.json";
 import photo83 from "@/assets/aspire5/riv03929.jpg.asset.json";
 import photo84 from "@/assets/aspire5/riv03925.jpg.asset.json";
+import photo85 from "@/assets/aspire5/riv03924.jpg.asset.json";
+import photo86 from "@/assets/aspire5/riv03922.jpg.asset.json";
+import photo87 from "@/assets/aspire5/riv03920.jpg.asset.json";
+import photo88 from "@/assets/aspire5/riv03919.jpg.asset.json";
+import photo89 from "@/assets/aspire5/riv03918.jpg.asset.json";
+import photo90 from "@/assets/aspire5/riv03917.jpg.asset.json";
+import photo91 from "@/assets/aspire5/riv03916.jpg.asset.json";
+import photo92 from "@/assets/aspire5/riv03915.jpg.asset.json";
+import photo93 from "@/assets/aspire5/riv03914.jpg.asset.json";
+import photo94 from "@/assets/aspire5/riv03913.jpg.asset.json";
 
 export const aspire5Photos = [
   { id: "riv04174", url: photo0.url, filename: "ASPIRE-5-RIV04174.jpg", alt: "Participant in a blue hoodie receiving an ASPIRE AI Workshop certificate" },
@@ -170,4 +180,14 @@ export const aspire5Photos = [
   { id: "riv03930", url: photo82.url, filename: "ASPIRE-5-RIV03930.jpg", alt: "ASPIRE AI Workshop participant in a green hoodie discussing an activity with a standing teammate" },
   { id: "riv03929", url: photo83.url, filename: "ASPIRE-5-RIV03929.jpg", alt: "ASPIRE AI Workshop participants working on laptops across classroom tables" },
   { id: "riv03925", url: photo84.url, filename: "ASPIRE-5-RIV03925.jpg", alt: "Wide view of ASPIRE AI Workshop attendees focused on laptop activities at Langston" },
+  { id: "riv03924", url: photo85.url, filename: "ASPIRE-5-RIV03924.jpg", alt: "ASPIRE AI Workshop participants collaborating on laptops at a classroom table" },
+  { id: "riv03922", url: photo86.url, filename: "ASPIRE-5-RIV03922.jpg", alt: "Wide view of the Langston classroom filled with ASPIRE AI Workshop attendees" },
+  { id: "riv03920", url: photo87.url, filename: "ASPIRE-5-RIV03920.jpg", alt: "ASPIRE AI Workshop participants in a striped top and green jacket working side by side on laptops" },
+  { id: "riv03919", url: photo88.url, filename: "ASPIRE-5-RIV03919.jpg", alt: "ASPIRE AI Workshop participant in green working on a colorful laptop presentation" },
+  { id: "riv03918", url: photo89.url, filename: "ASPIRE-5-RIV03918.jpg", alt: "ASPIRE AI Workshop attendees seated in a row working on laptops" },
+  { id: "riv03917", url: photo90.url, filename: "ASPIRE-5-RIV03917.jpg", alt: "ASPIRE AI Workshop participant wearing a red cap focused on a laptop activity" },
+  { id: "riv03916", url: photo91.url, filename: "ASPIRE-5-RIV03916.jpg", alt: "ASPIRE AI Workshop participants in purple and mustard working at their laptops" },
+  { id: "riv03915", url: photo92.url, filename: "ASPIRE-5-RIV03915.jpg", alt: "ASPIRE AI Workshop participant in a blue sweater using a tablet at a classroom table" },
+  { id: "riv03914", url: photo93.url, filename: "ASPIRE-5-RIV03914.jpg", alt: "ASPIRE AI Workshop attendees watching the front of the classroom with laptops open" },
+  { id: "riv03913", url: photo94.url, filename: "ASPIRE-5-RIV03913.jpg", alt: "ASPIRE AI Workshop participants seated with laptops during a classroom session at Langston" },
 ];
