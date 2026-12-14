@@ -63,3 +63,19 @@ export const holidayStyles = `
     .hol-star, .hol-pulse { display: none; }
   }
 `;
+
+export type IntroVariant = "a" | "b" | "c";
+
+export const introSeenKey = (v: IntroVariant) => `bts-holiday-intro-${v}`;
+
+/** Show the opening on a visitor's first visit (or when the link says ?intro=1; ?intro=0 skips it). */
+export function shouldPlayIntro(v: IntroVariant, param: string | null) {
+  if (param === "0") return false;
+  if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (param === "1") return true;
+  try {
+    return window.localStorage.getItem(introSeenKey(v)) !== "seen";
+  } catch {
+    return true;
+  }
+}

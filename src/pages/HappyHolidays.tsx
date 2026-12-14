@@ -1,12 +1,13 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Share2, Check, Hand } from "lucide-react";
+import { Share2, Check, Hand, RotateCcw } from "lucide-react";
 import btsLogo from "@/assets/logo_bts_wordmark_glow.webp";
 import { useSEO } from "@/hooks/useSEO";
 import Snowfall from "@/components/holiday/Snowfall";
 import SnowGlobe from "@/components/holiday/SnowGlobe";
+import IntroOverlay from "@/components/holiday/IntroOverlay";
 import TulsaSkyline from "@/components/holiday/TulsaSkyline";
-import { holidayStyles } from "@/components/holiday/holidayUtils";
+import { holidayStyles, shouldPlayIntro } from "@/components/holiday/holidayUtils";
 
 const PAGE_URL = "https://blacktechstreet.ai/holidays";
 
@@ -259,6 +260,27 @@ const HappyHolidays = () => {
   const [params, setParams] = useSearchParams();
   const requested = params.get("v");
   const current: VariationId = VARIATIONS.find((v) => v.id === requested)?.id ?? "a";
+  const introParam = params.get("intro");
+
+  // First-visit opening: the page mounts when the intro starts revealing it, so the
+  // page's own entrance animations play as the intro clears.
+  const [intro, setIntro] = useState<{ v: VariationId; n: number } | null>(() =>
+    shouldPlayIntro(current, introParam) ? { v: current, n: 0 } : null,
+  );
+  const [pageShown, setPageShown] = useState(() => intro === null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    if (shouldPlayIntro(current, introParam)) {
+      setPageShown(false);
+      setIntro((prev) => ({ v: current, n: (prev?.n ?? 0) + 1 }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current]);
+  const replay = () => {
+    setPageShown(false);
+    setIntro((prev) => ({ v: current, n: (prev?.n ?? 0) + 1 }));
+  };
 
   useSEO({
     title: "Happy Holidays | Black Tech Street",
@@ -270,9 +292,12 @@ const HappyHolidays = () => {
   return (
     <>
       <style>{holidayStyles}</style>
-      {current === "a" && <CityLights />}
-      {current === "b" && <SnowGlobeCard />}
-      {current === "c" && <NeonCircuit />}
+      {pageShown && current === "a" && <CityLights />}
+      {pageShown && current === "b" && <SnowGlobeCard />}
+      {pageShown && current === "c" && <NeonCircuit />}
+      {intro && (
+        <IntroOverlay key={`${intro.v}-${intro.n}`} variant={intro.v} onReveal={() => setPageShown(true)} onDone={() => setIntro(null)} />
+      )}
 
       {/* Review switcher: shown only when a variation is named in the link (?v=a, b or c). */}
       {requested && (
@@ -288,6 +313,9 @@ const HappyHolidays = () => {
               <span className="hidden sm:inline"> · {v.name}</span>
             </button>
           ))}
+          <button type="button" onClick={replay} aria-label="Replay intro" title="Replay intro" className="rounded-full px-2.5 py-1.5 hover:bg-white/10">
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
         </nav>
       )}
     </>
