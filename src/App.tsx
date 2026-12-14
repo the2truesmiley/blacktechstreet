@@ -32,6 +32,7 @@ const Gallery = lazy(() => import("./pages/Gallery"));
 const Aspire5Gallery = lazy(() => import("./pages/Aspire5Gallery"));
 const News = lazy(() => import("./pages/News"));
 const GEMInvite = lazy(() => import("./pages/GEMInvite"));
+const HappyHolidays = lazy(() => import("./pages/HappyHolidays"));
 const Donate = lazy(() => import("./pages/Donate"));
 const AiAtWorkGuide = lazy(() => import("./pages/AiAtWorkGuide"));
 const ThoughtLeadership = lazy(() => import("./pages/ThoughtLeadership"));
@@ -100,6 +101,10 @@ const App = () => (
             <Route path="/aspire5gallery" element={<Navigate to="/aspiredec5gallery" replace />} />
             <Route path="/news" element={<News />} />
             <Route path="/GEMinvite" element={<GEMInvite />} />
+            <Route path="/holidays" element={<HappyHolidays />} />
+            {["/holiday", "/happyholidays", "/happy-holidays"].map((p) => (
+              <Route key={p} path={p} element={<Navigate to="/holidays" replace />} />
+            ))}
             <Route path="/donate" element={<Donate />} />
             <Route path="/resources/ai-at-work" element={<AiAtWorkGuide />} />
             <Route path="/thought-leadership" element={<ThoughtLeadership />} />
