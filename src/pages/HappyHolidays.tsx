@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Share2, Check } from "lucide-react";
+import { Share2, Check, Hand } from "lucide-react";
 import btsLogo from "@/assets/logo_bts_dark_glow.png";
 import { useSEO } from "@/hooks/useSEO";
 import Snowfall, { type SnowHandle } from "@/components/holiday/Snowfall";
@@ -54,8 +54,20 @@ function Logo({ className = "" }: { className?: string }) {
   );
 }
 
-const MESSAGE =
-  "Thank you for building with us this year. From all of us at Black Tech Street, wishing you rest, warmth, and a bright new year.";
+/** The card's message: a lead line, a softer wish, and a sign-off, balanced so no word hangs alone. */
+function Message({ className = "", style, signOff = "text-emerald-300/90" }: { className?: string; style?: CSSProperties; signOff?: string }) {
+  return (
+    <div className={`hol-rise max-w-md [text-wrap:balance] ${className}`} style={style}>
+      <p className="font-display text-lg font-medium leading-snug tracking-tight text-white sm:text-xl">
+        Thank you for building with us this year.
+      </p>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-slate-300 sm:text-base">
+        Wishing you rest, warmth, and a bright new year.
+      </p>
+      <p className={`mt-3 font-display text-sm font-medium ${signOff}`}>From all of us at Black Tech Street</p>
+    </div>
+  );
+}
 
 /* A · City Lights: the full skyline under falling snow, northern lights, a shooting star. */
 function CityLights() {
@@ -86,9 +98,7 @@ function CityLights() {
             Holidays
           </span>
         </h1>
-        <p className="hol-rise mt-6 max-w-md text-base text-slate-200 sm:text-lg" style={delay(0.5)}>
-          {MESSAGE}
-        </p>
+        <Message className="mt-7" style={delay(0.5)} />
         <ShareButton className="hol-rise mt-8" />
       </div>
     </main>
@@ -124,12 +134,12 @@ function SnowGlobe() {
           <span className="hol-shimmer bg-[linear-gradient(90deg,#6ee7b7,#ffffff,#fcd34d,#ffffff,#6ee7b7)] bg-clip-text text-transparent">Holidays</span>
         </h1>
 
-        <div className="hol-rise mt-7 flex flex-col items-center" style={delay(0.4)}>
+        <div className="hol-rise mt-6 flex flex-col items-center" style={delay(0.4)}>
           <button
             type="button"
             onClick={shake}
             aria-label="Shake the snow globe"
-            className="relative aspect-square w-[min(78vw,400px)] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="relative aspect-square w-[min(78vw,360px)] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <div ref={globe} className="absolute inset-0 origin-bottom">
               <div className="absolute inset-0 overflow-hidden rounded-full bg-[linear-gradient(180deg,#071021_0%,#0b1c36_60%,#10294a_100%)]">
@@ -144,18 +154,22 @@ function SnowGlobe() {
             </div>
           </button>
           {/* base */}
-          <div className="-mt-6 h-16 w-[min(62vw,320px)] bg-[linear-gradient(180deg,#1b2436,#0b111c)] shadow-2xl [clip-path:polygon(8%_0,92%_0,100%_100%,0_100%)]">
+          <div className="-mt-6 flex h-16 w-[min(62vw,320px)] flex-col items-center bg-[linear-gradient(180deg,#1b2436,#0b111c)] shadow-2xl [clip-path:polygon(8%_0,92%_0,100%_100%,0_100%)]">
             <div className="h-[3px] w-full bg-gradient-to-r from-emerald-500/0 via-emerald-400 to-emerald-500/0" />
-            <p className="mt-4 font-display text-[11px] font-semibold uppercase tracking-[0.4em] text-white/80">Black Tech Street</p>
+            {/* engraved brass nameplate */}
+            <div className="mt-3.5 rounded-[3px] border border-amber-200/25 bg-[linear-gradient(180deg,#3b301b,#1f180c)] px-3 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(0,0,0,0.6)]">
+              <span className="block bg-[linear-gradient(180deg,#fef3c7,#e0b354_60%,#b8862f)] bg-clip-text font-display text-[10px] font-bold uppercase tracking-[0.2em] text-transparent sm:text-[11px]">
+                Black Tech Street
+              </span>
+            </div>
           </div>
         </div>
 
-        <p className="hol-rise mt-3 text-xs uppercase tracking-[0.25em] text-emerald-300/80" style={delay(0.8)}>
-          Tap the globe to shake it
+        <p className="hol-rise mt-4 inline-flex items-center gap-1.5 text-[13px] text-slate-400" style={delay(0.8)}>
+          <Hand className="h-3.5 w-3.5" aria-hidden="true" />
+          Tap the globe to shake the snow
         </p>
-        <p className="hol-rise mt-5 max-w-md text-base text-slate-200" style={delay(0.6)}>
-          {MESSAGE}
-        </p>
+        <Message className="mt-6" style={delay(0.6)} />
         <ShareButton className="hol-rise mt-6" />
       </div>
     </main>
@@ -190,9 +204,7 @@ function NeonCircuit() {
           <br />
           <span className="text-emerald-300 [text-shadow:0_0_12px_rgba(52,211,153,0.8),0_0_40px_rgba(16,185,129,0.6)]">Holidays</span>
         </h1>
-        <p className="hol-rise mt-6 max-w-md text-base text-slate-300 sm:text-lg" style={delay(0.5)}>
-          {MESSAGE}
-        </p>
+        <Message className="mt-7" style={delay(0.5)} />
         <ShareButton className="hol-rise mt-8 border-emerald-400/40 bg-emerald-400/10 hover:bg-emerald-400/20" />
       </div>
     </main>
