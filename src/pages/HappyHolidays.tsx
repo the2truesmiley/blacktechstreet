@@ -1,10 +1,11 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Share2, Check, Hand } from "lucide-react";
-import btsLogo from "@/assets/logo_bts_dark_glow.png";
+import btsLogo from "@/assets/logo_bts_wordmark_glow.webp";
 import { useSEO } from "@/hooks/useSEO";
 import Snowfall, { type SnowHandle } from "@/components/holiday/Snowfall";
-import TulsaSkyline, { holidayStyles } from "@/components/holiday/TulsaSkyline";
+import TulsaSkyline from "@/components/holiday/TulsaSkyline";
+import { holidayStyles } from "@/components/holiday/holidayUtils";
 
 const PAGE_URL = "https://blacktechstreet.ai/holidays";
 
@@ -17,7 +18,7 @@ type VariationId = (typeof VARIATIONS)[number]["id"];
 
 const delay = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
 
-function ShareButton({ className = "" }: { className?: string }) {
+function ShareButton({ className = "", style }: { className?: string; style?: CSSProperties }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     try {
@@ -36,6 +37,7 @@ function ShareButton({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={share}
+      style={style}
       className={`inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${className}`}
     >
       {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
@@ -45,13 +47,51 @@ function ShareButton({ className = "" }: { className?: string }) {
 }
 
 function Logo({ className = "" }: { className?: string }) {
+  // Cropped 480px WebP of the glow wordmark (26 KB instead of the 116 KB square PNG).
   return (
     <Link to="/" aria-label="Black Tech Street home" className={`block ${className}`}>
-      <div className="aspect-[1080/400] overflow-hidden">
-        <img src={btsLogo} alt="Black Tech Street" className="w-full -translate-y-[30%]" />
-      </div>
+      <img src={btsLogo} alt="Black Tech Street" width={480} height={178} fetchPriority="high" decoding="async" className="h-auto w-full" />
     </Link>
   );
+}
+
+/** "Happy" dropping in letter by letter. */
+function Letters({ text, start = 0.2, step = 0.06 }: { text: string; start?: number; step?: number }) {
+  return (
+    <span>
+      <span className="sr-only">{text}</span>
+      {[...text].map((ch, i) => (
+        <span key={i} aria-hidden="true" className="hol-letter" style={delay(start + i * step)}>
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** A few dozen stars in three groups that twinkle out of phase. */
+function Stars({ seed = 7, className = "" }: { seed?: number; className?: string }) {
+  const groups = useStars(seed);
+  return (
+    <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} aria-hidden="true">
+      {groups.map((d, i) => (
+        <path key={i} d={d} fill="#fff" className="hol-twinkle" style={{ animationDelay: `${i * 0.9}s`, animationDuration: `${3 + i}s` }} />
+      ))}
+    </svg>
+  );
+}
+function useStars(seed: number) {
+  const [groups] = useState(() => {
+    let t = seed;
+    const rand = () => ((t = (t * 16807) % 2147483647) / 2147483647);
+    const g = ["", "", ""];
+    for (let i = 0; i < 90; i++) {
+      const x = rand() * 1000, y = rand() * 380, r = 0.6 + rand() * 1.3;
+      g[i % 3] += `M${(x - r).toFixed(1)},${y.toFixed(1)}a${r.toFixed(2)},${r.toFixed(2)} 0 1,0 ${(2 * r).toFixed(2)},0a${r.toFixed(2)},${r.toFixed(2)} 0 1,0 ${(-2 * r).toFixed(2)},0`;
+    }
+    return g;
+  });
+  return groups;
 }
 
 /** The card's message: a lead line, a softer wish, and a sign-off, balanced so no word hangs alone. */
@@ -86,20 +126,21 @@ function CityLights() {
       </div>
       <div className="hol-star pointer-events-none absolute right-[12%] top-[10%] h-px w-28 bg-gradient-to-r from-transparent via-white to-white" style={delay(3)} />
 
-      <TulsaSkyline className="absolute inset-x-0 bottom-0 h-[46vh] min-h-[300px] w-full" />
+      <Stars />
+      <TulsaSkyline className="hol-sky absolute inset-x-0 bottom-0 h-[46vh] min-h-[300px] w-full" />
       <Snowfall />
 
       <div className="relative z-30 mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center px-6 pt-[7vh] text-center [text-shadow:0_2px_18px_rgba(3,6,15,0.85)]">
         <Logo className="hol-rise w-44 sm:w-56" />
-        <h1 className="hol-rise mt-8 font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl md:text-8xl" style={delay(0.25)}>
-          Happy
+        <h1 className="mt-8 font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl md:text-8xl">
+          <Letters text="Happy" start={0.25} />
           <br />
-          <span className="hol-shimmer bg-[linear-gradient(90deg,#6ee7b7,#ffffff,#fcd34d,#ffffff,#6ee7b7)] bg-clip-text text-transparent [text-shadow:none]">
+          <span className="hol-wipe-shimmer bg-[linear-gradient(90deg,#6ee7b7,#ffffff,#fcd34d,#ffffff,#6ee7b7)] bg-clip-text text-transparent [text-shadow:none]" style={{ ["--d" as string]: "0.6s" }}>
             Holidays
           </span>
         </h1>
-        <Message className="mt-7" style={delay(0.5)} />
-        <ShareButton className="hol-rise mt-8" />
+        <Message className="mt-7" style={delay(1.1)} />
+        <ShareButton className="hol-rise mt-8" style={delay(1.3)} />
       </div>
     </main>
   );
@@ -119,22 +160,33 @@ function SnowGlobe() {
     el.classList.add("hol-wobble");
   };
 
+  // Shake once on arrival so visitors see what the globe does.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setTimeout(shake, 1700);
+    return () => window.clearTimeout(t);
+  }, []);
+
   return (
     <main className="relative min-h-[100svh] overflow-hidden bg-[#040812] text-white">
       <div
         className="absolute inset-0"
         style={{ background: "radial-gradient(60% 50% at 50% 58%, rgba(16,185,129,0.18), transparent 70%), linear-gradient(180deg,#03060f,#0a1628)" }}
       />
+      <Stars seed={11} className="opacity-60" />
+      <div className="hol-breathe pointer-events-none absolute left-1/2 top-[52%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.22),transparent)]" />
       <Snowfall density={0.35} />
 
       <div className="relative z-30 mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center px-6 pb-16 pt-[5vh] text-center">
         <Logo className="hol-rise w-36 sm:w-44" />
-        <h1 className="hol-rise mt-5 font-display text-4xl font-bold tracking-tight sm:text-6xl" style={delay(0.2)}>
-          Happy{" "}
-          <span className="hol-shimmer bg-[linear-gradient(90deg,#6ee7b7,#ffffff,#fcd34d,#ffffff,#6ee7b7)] bg-clip-text text-transparent">Holidays</span>
+        <h1 className="mt-5 font-display text-4xl font-bold tracking-tight sm:text-6xl">
+          <Letters text="Happy" start={0.15} step={0.05} />{" "}
+          <span className="hol-wipe-shimmer bg-[linear-gradient(90deg,#6ee7b7,#ffffff,#fcd34d,#ffffff,#6ee7b7)] bg-clip-text text-transparent" style={{ ["--d" as string]: "0.45s" }}>
+            Holidays
+          </span>
         </h1>
 
-        <div className="hol-rise mt-6 flex flex-col items-center" style={delay(0.4)}>
+        <div className="hol-drop mt-6 flex flex-col items-center">
           <button
             type="button"
             onClick={shake}
@@ -165,12 +217,12 @@ function SnowGlobe() {
           </div>
         </div>
 
-        <p className="hol-rise mt-4 inline-flex items-center gap-1.5 text-[13px] text-slate-400" style={delay(0.8)}>
+        <p className="hol-rise mt-4 inline-flex items-center gap-1.5 text-[13px] text-slate-400" style={delay(2.4)}>
           <Hand className="h-3.5 w-3.5" aria-hidden="true" />
           Tap the globe to shake the snow
         </p>
-        <Message className="mt-6" style={delay(0.6)} />
-        <ShareButton className="hol-rise mt-6" />
+        <Message className="mt-6" style={delay(1)} />
+        <ShareButton className="hol-rise mt-6" style={delay(1.2)} />
       </div>
     </main>
   );
@@ -184,28 +236,39 @@ function NeonCircuit() {
       <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_80%,rgba(16,185,129,0.16),transparent_70%)]" />
       <div className="absolute inset-x-0 bottom-0 h-[11vh] overflow-hidden [perspective:420px]">
         <div
-          className="hol-grid absolute -inset-x-1/2 top-0 h-[200%] origin-top [transform:rotateX(62deg)]"
+          className="absolute -inset-x-1/2 top-0 h-[200%] origin-top overflow-hidden [transform:rotateX(62deg)]"
           style={{
-            backgroundImage:
-              "linear-gradient(rgba(52,211,153,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(52,211,153,0.35) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
             maskImage: "linear-gradient(180deg, black, transparent 85%)",
             WebkitMaskImage: "linear-gradient(180deg, black, transparent 85%)",
           }}
-        />
+        >
+          {/* The grid tile moves with a transform (composited) rather than background-position (repainted). */}
+          <div
+            className="hol-grid absolute inset-x-0 -top-12 bottom-0"
+            style={{
+            backgroundImage:
+              "linear-gradient(rgba(52,211,153,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(52,211,153,0.35) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+            }}
+          />
+        </div>
       </div>
+      <Stars seed={23} className="opacity-50" />
       <TulsaSkyline mode="neon" viewBox="-300 0 3000 600" className="absolute inset-x-0 bottom-[11vh] h-[30vh] min-h-[240px] w-full" />
       <Snowfall look="crystal" color="#a7f3d0" density={1.3} />
 
       <div className="relative z-30 mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center px-6 pt-[7vh] text-center">
         <Logo className="hol-rise w-44 sm:w-56" />
-        <h1 className="hol-rise mt-8 font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl md:text-8xl" style={delay(0.25)}>
-          Happy
+        <h1 className="mt-8 font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl md:text-8xl">
+          <Letters text="Happy" start={0.25} />
           <br />
-          <span className="text-emerald-300 [text-shadow:0_0_12px_rgba(52,211,153,0.8),0_0_40px_rgba(16,185,129,0.6)]">Holidays</span>
+          {/* Switches on like a neon tube: a few stutters, then a steady hum. */}
+          <span className="hol-neon-on inline-block text-emerald-300 [text-shadow:0_0_12px_rgba(52,211,153,0.8),0_0_40px_rgba(16,185,129,0.6)]" style={{ ["--d" as string]: "0.8s" }}>
+            Holidays
+          </span>
         </h1>
-        <Message className="mt-7" style={delay(0.5)} />
-        <ShareButton className="hol-rise mt-8 border-emerald-400/40 bg-emerald-400/10 hover:bg-emerald-400/20" />
+        <Message className="mt-7" style={delay(1.4)} />
+        <ShareButton className="hol-rise mt-8 border-emerald-400/40 bg-emerald-400/10 hover:bg-emerald-400/20" style={delay(1.6)} />
       </div>
     </main>
   );

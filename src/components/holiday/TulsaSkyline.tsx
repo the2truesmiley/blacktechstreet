@@ -1,15 +1,5 @@
 import { useMemo } from "react";
-
-// Deterministic random numbers so the skyline looks the same on every load.
-export function seeded(seed: number) {
-  let t = seed >>> 0;
-  return () => {
-    t += 0x6d2b79f5;
-    let r = Math.imul(t ^ (t >>> 15), 1 | t);
-    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { seeded } from "./holidayUtils";
 
 type Tower = { x: number; w: number; h: number; top?: "flat" | "pyramid" | "spire" | "crown" | "fins" | "steps" };
 
@@ -91,16 +81,57 @@ function windowsFor(t: Tower, rand: () => number, litChance: number, base = 600)
         y: base - t.h + 18 + r * 14,
         o: 0.35 + rand() * 0.6,
         d: 0.4 + rand() * 2.8,
-        flicker: rand() < 0.04,
+        flicker: rand() < 0.015,
       });
     }
   }
   return out;
 }
 
+type Win = ReturnType<typeof windowsFor>[number];
+
+/**
+ * Lit windows merged into a handful of paths: one group per "wave" band (distance
+ * from BOK Tower), three brightness levels each. A few dozen animated elements
+ * instead of ~1,000 keeps the intro smooth on phones. Flickering windows stay separate.
+ */
+function WindowWaves({ wins, bandWidth, maxBand, fill, scale = 1, start, step, size }: {
+  wins: Win[]; bandWidth: number; maxBand: number; fill: string; scale?: number; start: number; step: number;
+  size: { w: number; h: number; dx: number; dy: number };
+}) {
+  const bands = new Map<number, string[]>();
+  const flickers: Win[] = [];
+  for (const w of wins) {
+    if (w.flicker) { flickers.push(w); continue; }
+    const band = Math.min(maxBand, Math.floor(Math.abs(w.x - 1196) / bandWidth));
+    const level = w.o < 0.55 ? 0 : w.o < 0.78 ? 1 : 2;
+    const key = band * 3 + level;
+    const arr = bands.get(key) ?? [];
+    arr.push(`M${(w.x + size.dx).toFixed(1)},${w.y + size.dy}h${size.w}v${size.h}h${-size.w}z`);
+    bands.set(key, arr);
+  }
+  const levels = [0.45, 0.68, 0.92];
+  return (
+    <>
+      {[...bands.entries()].map(([key, d]) => (
+        <path
+          key={key}
+          d={d.join("")}
+          fill={fill}
+          className="hol-on"
+          style={{ ["--o" as string]: levels[key % 3] * scale, animationDelay: `${start + Math.floor(key / 3) * step + (key % 3) * 0.12}s` }}
+        />
+      ))}
+      {flickers.map((w, i) => (
+        <rect key={i} x={w.x + size.dx} y={w.y + size.dy} width={size.w} height={size.h} fill={fill} className="hol-on hol-flicker" style={{ ["--o" as string]: w.o * scale, animationDelay: `${start + 0.6}s, ${4 + i * 0.9}s` }} />
+      ))}
+    </>
+  );
+}
+
 type Props = {
   mode?: "night" | "neon";
-  /** Crop of the 2400 x 600 drawing to show. */
+  /** Crop of the drawing to show (drawn on 2400 x 600, extended past both edges). */
   viewBox?: string;
   className?: string;
 };
@@ -117,13 +148,15 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
       shops.push({ x, w, h: 78 + Math.floor(rand() * 44) });
       x += w + 2;
     }
-    const lights: { x: number; y: number; c: string }[] = [];
+    // String lights in four colour groups; the groups twinkle in turn (a chase).
     const colors = ["#10b981", "#f5c242", "#ef4444", "#f8fafc"];
+    const lights = colors.map(() => [] as string[]);
     for (let i = 0; i < 160; i++) {
       const lx = i * 20 - 390;
-      lights.push({ x: lx, y: 506 + Math.sin((((lx + 400) % 200) / 200) * Math.PI) * 14, c: colors[i % colors.length] });
+      const ly = 506 + Math.sin((((lx + 400) % 200) / 200) * Math.PI) * 14;
+      lights[i % 4].push(`M${lx - 3.2},${ly.toFixed(1)}a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0`);
     }
-    return { farWindows, mainWindows, shops, lights };
+    return { farWindows, mainWindows, shops, lights: lights.map((d, i) => ({ d: d.join(""), c: colors[i] })) };
   }, []);
 
   const label = "Snow falling over the downtown Tulsa skyline at night";
@@ -139,27 +172,36 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+          <linearGradient id="neon-beam" x1="0" x2="1">
+            <stop offset="0" stopColor="#34d399" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#a7f3d0" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#34d399" stopOpacity="0" />
+          </linearGradient>
         </defs>
         <g transform="translate(0,-40)" opacity={0.45}>
           {FAR.map((t, i) => (
-            <path key={i} d={outline(t)} pathLength={1} className="hol-draw" style={{ animationDelay: `${0.2 + (i % 9) * 0.08}s` }} fill="#071322" stroke="#1f9d7a" strokeWidth={1.5} />
+            <path key={i} d={outline(t)} pathLength={1} className="hol-draw" style={{ animationDelay: `${0.2 + (Math.abs(t.x - 1196) / 2400) * 1.6}s` }} fill="#071322" stroke="#1f9d7a" strokeWidth={1.5} />
           ))}
         </g>
         <g filter="url(#neon-glow)">
           {MAIN.map((t, i) => (
-            <path key={i} d={outline(t)} pathLength={1} className="hol-draw" style={{ animationDelay: `${0.5 + i * 0.18}s` }} fill="#050d1a" stroke="#34d399" strokeWidth={2.2} strokeLinejoin="round" />
+            <path key={i} d={outline(t)} pathLength={1} className="hol-draw" style={{ animationDelay: `${0.4 + Math.abs(t.x + t.w / 2 - 1196) / 600}s` }} fill="#050d1a" stroke="#34d399" strokeWidth={2.2} strokeLinejoin="round" />
           ))}
           {MAIN.flatMap((t, i) =>
             snowCaps(t).map((d, j) => (
-              <path key={`${i}-${j}`} d={d} className="hol-fade" style={{ animationDelay: `${2.2 + i * 0.1}s` }} fill="none" stroke="#f0fdf4" strokeWidth={3} strokeLinecap="round" />
+              <path key={`${i}-${j}`} d={d} className="hol-fade" style={{ animationDelay: `${2 + i * 0.08}s` }} fill="none" stroke="#f0fdf4" strokeWidth={3} strokeLinecap="round" />
             )),
           )}
-          <circle cx={1196} cy={154} r={3.5} className="hol-beacon" fill="#ff4d4d" />
         </g>
-        {scene.mainWindows.map((w, i) => (
-          <rect key={i} x={w.x + 1} y={w.y + 2} width={3} height={3} rx={1.5} fill="#6ee7b7" className={w.flicker ? "hol-on hol-flicker" : "hol-on"} style={{ ["--o" as string]: w.o, animationDelay: `${2 + w.d}s` }} />
-        ))}
-        <path d="M-400,599 H2800" stroke="#34d399" strokeWidth={2} filter="url(#neon-glow)" />
+        {/* Beacon sits outside the glow filter so its blinking does not re-blur the whole skyline. */}
+        <circle cx={1196} cy={154} r={9} fill="#ff4d4d" opacity={0.25} className="hol-beacon" />
+        <circle cx={1196} cy={154} r={3.5} fill="#ff6b6b" className="hol-beacon" />
+        <WindowWaves wins={scene.mainWindows} bandWidth={60} maxBand={5} fill="#6ee7b7" start={2} step={0.18} size={{ w: 3, h: 3, dx: 1, dy: 2 }} />
+        {/* Ground line with light pulses racing outward along it. */}
+        <path d="M-400,599 H2800" stroke="#34d399" strokeWidth={6} opacity={0.18} />
+        <path d="M-400,599 H2800" stroke="#34d399" strokeWidth={1.6} />
+        <path d="M1196,599 H2800" pathLength={1} stroke="url(#neon-beam)" strokeWidth={3} strokeLinecap="round" className="hol-pulse" />
+        <path d="M1196,599 H-400" pathLength={1} stroke="#a7f3d0" strokeWidth={3} strokeLinecap="round" className="hol-pulse" />
       </svg>
     );
   }
@@ -179,16 +221,10 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
 
       {/* Far buildings */}
       <g transform="translate(0,-40)">
-        {FAR.map((t, i) => (
-          <g key={i}>
-            <path d={outline(t)} fill="#0f1b30" />
-            <path d={snowCaps(t)[0]} stroke="#c8d6ee" strokeWidth={4} strokeLinecap="round" opacity={0.7} />
-          </g>
-        ))}
+        <path d={FAR.map((t) => outline(t)).join(" ")} fill="#0f1b30" />
+        <path d={FAR.map((t) => snowCaps(t)[0]).join(" ")} stroke="#c8d6ee" strokeWidth={4} strokeLinecap="round" opacity={0.7} />
       </g>
-      {scene.farWindows.map((w, i) => (
-        <rect key={i} x={w.x} y={w.y} width={5} height={7} fill="#f5c56b" className="hol-on" style={{ ["--o" as string]: w.o * 0.45, animationDelay: `${w.d}s` }} />
-      ))}
+      <WindowWaves wins={scene.farWindows} bandWidth={260} maxBand={6} fill="#f5c56b" scale={0.45} start={0.9} step={0.22} size={{ w: 5, h: 7, dx: 0, dy: 0 }} />
 
       {/* Downtown landmarks */}
       {MAIN.map((t, i) => (
@@ -203,10 +239,9 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
           ))}
         </g>
       ))}
-      <circle cx={1196} cy={154} r={3} className="hol-beacon" fill="#ff4d4d" />
-      {scene.mainWindows.map((w, i) => (
-        <rect key={i} x={w.x} y={w.y} width={5} height={7} fill="#ffd27a" className={w.flicker ? "hol-on hol-flicker" : "hol-on"} style={{ ["--o" as string]: w.o, animationDelay: `${w.d}s` }} />
-      ))}
+      <circle cx={1196} cy={154} r={9} fill="#ff4d4d" opacity={0.25} className="hol-beacon" />
+      <circle cx={1196} cy={154} r={3} fill="#ff6b6b" className="hol-beacon" />
+      <WindowWaves wins={scene.mainWindows} bandWidth={60} maxBand={5} fill="#ffd27a" start={0.5} step={0.2} size={{ w: 5, h: 7, dx: 0, dy: 0 }} />
 
       {/* Storefront row */}
       {scene.shops.map((s, i) => {
@@ -225,15 +260,15 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
         );
       })}
 
-      {/* String lights, twinkling in a slow chase */}
+      {/* String lights: four colour groups twinkling in turn */}
       <path d={Array.from({ length: 16 }, (_, i) => `M${i * 200 - 400},506 Q${i * 200 - 300},534 ${i * 200 - 200},506`).join(" ")} fill="none" stroke="#3a2a30" strokeWidth={1.2} />
       {scene.lights.map((l, i) => (
-        <circle key={i} cx={l.x} cy={l.y} r={3.2} fill={l.c} className="hol-twinkle" style={{ animationDelay: `${(i % 12) * 0.2}s` }} />
+        <path key={i} d={l.d} fill={l.c} className="hol-twinkle" style={{ animationDelay: `${i * 0.6}s` }} />
       ))}
 
       {[-220, 180, 620, 1040, 1480, 1900, 2300, 2700].map((x) => (
         <g key={x}>
-          <circle cx={x} cy={528} r={34} fill="url(#hol-lamp)" className="hol-glow" />
+          <circle cx={x} cy={528} r={34} fill="url(#hol-lamp)" />
           <rect x={x - 2} y={528} width={4} height={62} fill="#0a0a0f" />
           <rect x={x - 7} y={520} width={14} height={10} rx={2} fill="#ffe3a3" />
           <rect x={x - 9} y={516} width={18} height={4} rx={2} fill="#f1f6ff" />
@@ -244,38 +279,3 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
     </svg>
   );
 }
-
-/** Keyframes shared by the skyline and the holiday page variations. */
-export const holidayStyles = `
-  @keyframes hol-on { from { opacity: 0 } to { opacity: var(--o, 1) } }
-  @keyframes hol-flicker { 0%, 92%, 100% { opacity: var(--o, 1) } 94%, 97% { opacity: .08 } }
-  @keyframes hol-twinkle { 0%, 100% { opacity: 1 } 50% { opacity: .3 } }
-  @keyframes hol-beacon { 0%, 70%, 100% { opacity: .15 } 80% { opacity: 1 } }
-  @keyframes hol-glow { 0%, 100% { opacity: .85 } 50% { opacity: 1 } }
-  @keyframes hol-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-  @keyframes hol-fade { from { opacity: 0 } to { opacity: 1 } }
-  @keyframes hol-rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
-  @keyframes hol-shimmer { from { background-position: 0% 50% } to { background-position: 200% 50% } }
-  @keyframes hol-aurora { 0%, 100% { transform: translate3d(-6%, 0, 0) scale(1) } 50% { transform: translate3d(6%, -4%, 0) scale(1.12) } }
-  @keyframes hol-star { 0% { opacity: 0; transform: translate(0, 0) rotate(-24deg) } 4% { opacity: 1 } 12% { opacity: 0; transform: translate(-340px, 150px) rotate(-24deg) } 100% { opacity: 0; transform: translate(-340px, 150px) rotate(-24deg) } }
-  @keyframes hol-wobble { 0%, 100% { transform: rotate(0) } 20% { transform: rotate(-4deg) } 45% { transform: rotate(3deg) } 70% { transform: rotate(-1.5deg) } }
-  @keyframes hol-grid { from { background-position: 0 0 } to { background-position: 0 48px } }
-  .hol-on { opacity: 0; animation: hol-on 1.2s ease-out forwards; }
-  .hol-on.hol-flicker { animation: hol-on 1.2s ease-out forwards, hol-flicker 7s 4s infinite; }
-  .hol-twinkle { animation: hol-twinkle 2.4s ease-in-out infinite; }
-  .hol-beacon { animation: hol-beacon 2.8s linear infinite; }
-  .hol-glow { animation: hol-glow 3s ease-in-out infinite; }
-  .hol-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hol-draw 1.8s cubic-bezier(.6,.1,.3,1) forwards; }
-  .hol-fade { opacity: 0; animation: hol-fade 1s ease-out forwards; }
-  .hol-rise { opacity: 0; animation: hol-rise .9s cubic-bezier(.2,.7,.2,1) forwards; }
-  .hol-shimmer { background-size: 200% 100%; animation: hol-shimmer 6s linear infinite; }
-  .hol-aurora { animation: hol-aurora 18s ease-in-out infinite; }
-  .hol-star { animation: hol-star 11s ease-out infinite; }
-  .hol-wobble { animation: hol-wobble .9s ease-out; }
-  .hol-grid { animation: hol-grid 2.4s linear infinite; }
-  @media (prefers-reduced-motion: reduce) {
-    .hol-on, .hol-draw, .hol-fade, .hol-rise { animation: none; opacity: var(--o, 1); stroke-dashoffset: 0; transform: none; }
-    .hol-twinkle, .hol-beacon, .hol-glow, .hol-shimmer, .hol-aurora, .hol-star, .hol-wobble, .hol-grid, .hol-on.hol-flicker { animation: none; }
-    .hol-star { display: none; }
-  }
-`;

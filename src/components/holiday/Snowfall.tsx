@@ -20,10 +20,70 @@ type Flake = {
   r: number; depth: number; phase: number; spin: number; angle: number; a: number;
 };
 
+const SPRITE = 64;
+
+/** Pre-rendered flake images, so each frame is cheap drawImage calls instead of
+ *  building gradients and paths per flake (the main cost on phones). */
+function makeSprites(color: string) {
+  const make = (paint: (c: CanvasRenderingContext2D) => void) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = SPRITE;
+    const ctx = c.getContext("2d");
+    if (ctx) paint(ctx);
+    return c;
+  };
+  const h = SPRITE / 2;
+  const dot = make((c) => {
+    const g = c.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.55, "rgba(255,255,255,0.95)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, SPRITE, SPRITE);
+  });
+  const bokeh = make((c) => {
+    const g = c.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0, "rgba(255,255,255,0.85)");
+    g.addColorStop(0.4, "rgba(255,255,255,0.45)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, SPRITE, SPRITE);
+  });
+  const crystal = make((c) => {
+    c.translate(h, h);
+    c.strokeStyle = color;
+    c.fillStyle = color;
+    c.lineWidth = 3;
+    c.lineCap = "round";
+    c.shadowColor = color;
+    c.shadowBlur = 6;
+    const arm = h - 8;
+    for (let i = 0; i < 6; i++) {
+      c.rotate(Math.PI / 3);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(0, -arm);
+      c.moveTo(0, -arm * 0.55);
+      c.lineTo(arm * 0.28, -arm * 0.8);
+      c.stroke();
+      c.beginPath();
+      c.arc(0, -arm, 3.2, 0, Math.PI * 2);
+      c.fill();
+    }
+  });
+  const tinted = make((c) => {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(h, h, h * 0.6, 0, Math.PI * 2);
+    c.fill();
+  });
+  return { dot, bokeh, crystal, tinted };
+}
+
 /**
- * Canvas snowfall: three depth bands with parallax speeds, slow wind gusts,
- * flakes that drift away from the pointer, and an optional shake burst.
- * Pauses in background tabs; draws a still frame for reduced-motion users.
+ * Canvas snowfall: depth bands with parallax speeds, slow wind gusts, flakes
+ * that drift away from the pointer, and an optional shake burst. Pauses in
+ * background tabs; draws a still frame for reduced-motion users.
  */
 const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
   { density = 1.9, look = "soft", color = "#ffffff", fixed = true, className = "" },
@@ -40,6 +100,7 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
     if (!canvas || !ctx) return;
     const host = fixed ? null : canvas.parentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sprites = makeSprites(color);
 
     let width = 0, height = 0, raf = 0, last = 0, time = 0;
     let flakes: Flake[] = [];
@@ -52,50 +113,13 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
         y: anywhere ? Math.random() * height : -20 - Math.random() * 40,
         vx: 0,
         vy: 0.4 + depth * 1.4,
-        r: 0.7 + depth * 3.2,
+        r: 0.8 + depth * 3.2,
         depth,
         phase: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.02,
         angle: Math.random() * Math.PI,
-        a: 0.35 + depth * 0.6,
+        a: 0.4 + depth * 0.6,
       };
-    };
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const box = host?.getBoundingClientRect();
-      width = box ? box.width : window.innerWidth;
-      height = box ? box.height : window.innerHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = Math.min(420, Math.round(((width * height) / 10000) * density));
-      flakes = Array.from({ length: target }, () => spawn(true));
-      if (reduced) draw();
-    };
-
-    const crystal = (f: Flake) => {
-      const arm = f.r * 2.1;
-      ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.angle);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(0.8, f.r * 0.35);
-      ctx.lineCap = "round";
-      for (let i = 0; i < 6; i++) {
-        ctx.rotate(Math.PI / 3);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -arm);
-        ctx.moveTo(0, -arm * 0.55);
-        ctx.lineTo(arm * 0.28, -arm * 0.8);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, -arm, ctx.lineWidth * 1.1, 0, Math.PI * 2);
-        ctx.fillStyle = color;
-        ctx.fill();
-      }
-      ctx.restore();
     };
 
     const draw = () => {
@@ -103,26 +127,46 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
       for (const f of flakes) {
         ctx.globalAlpha = f.a;
         if (look === "crystal" && f.depth > 0.74) {
-          crystal(f);
-          continue;
-        }
-        if (f.depth > 0.8) {
-          // Close-up flakes: soft out-of-focus bokeh.
-          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.2);
-          g.addColorStop(0, "rgba(255,255,255,0.9)");
-          g.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
-          ctx.fill();
+          const s = f.r * 5;
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.angle);
+          ctx.drawImage(sprites.crystal, -s / 2, -s / 2, s, s);
+          ctx.restore();
+        } else if (f.depth > 0.8) {
+          const s = f.r * 4.4;
+          ctx.drawImage(sprites.bokeh, f.x - s / 2, f.y - s / 2, s, s);
         } else {
-          ctx.fillStyle = look === "crystal" ? color : "#ffffff";
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
+          const s = f.r * 2.4;
+          ctx.drawImage(look === "crystal" ? sprites.tinted : sprites.dot, f.x - s / 2, f.y - s / 2, s, s);
         }
       }
       ctx.globalAlpha = 1;
+    };
+
+    const resize = () => {
+      const box = host?.getBoundingClientRect();
+      const w = box ? box.width : window.innerWidth;
+      const h = box ? box.height : window.innerHeight;
+      if (w === width && h === height) return;
+      const widthChanged = w !== width;
+      width = w;
+      height = h;
+      // Soft snow does not need 3x pixels; capping halves the fill work on phones.
+      const dpr = Math.min(window.devicePixelRatio || 1, width < 600 ? 1.5 : 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const target = Math.min(360, Math.round(((width * height) / 10000) * density));
+      if (flakes.length === 0 || widthChanged) {
+        flakes = Array.from({ length: target }, () => spawn(true));
+      } else {
+        // Height-only change (a phone's address bar showing or hiding): keep the
+        // snow where it is instead of re-scattering it.
+        while (flakes.length < target) flakes.push(spawn(true));
+        flakes.length = target;
+      }
+      if (reduced) draw();
     };
 
     const step = (now: number) => {
@@ -131,14 +175,13 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
       time += dt * 0.008;
       // Slow gusts: layered sines give wind that builds and fades.
       const wind = Math.sin(time * 0.9) * 0.55 + Math.sin(time * 2.3 + 1.3) * 0.3 + 0.2;
-      const shake = shakeRef.current;
-      if (shake === 1) {
+      if (shakeRef.current === 1) {
         for (const f of flakes) {
           f.vy -= 2 + Math.random() * 5;
           f.vx += (Math.random() - 0.5) * 10;
         }
       }
-      shakeRef.current = shake > 0 ? Math.max(0, shake - 0.012 * dt) : 0;
+      shakeRef.current = shakeRef.current > 0 ? Math.max(0, shakeRef.current - 0.012 * dt) : 0;
       const swirl = shakeRef.current;
 
       for (let i = 0; i < flakes.length; i++) {
@@ -200,6 +243,7 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
     if (ro && host) ro.observe(host);
     else window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointerup", onLeave, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
     if (!reduced) raf = requestAnimationFrame(step);
@@ -209,6 +253,7 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
       ro?.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerup", onLeave);
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
