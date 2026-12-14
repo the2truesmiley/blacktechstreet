@@ -292,8 +292,10 @@ function NeonCircuit() {
 
 const HappyHolidays = () => {
   const [params, setParams] = useSearchParams();
+  // ?v= is the review link (shows the switcher); ?card= is what each email links to.
   const requested = params.get("v");
-  const current: VariationId = VARIATIONS.find((v) => v.id === requested)?.id ?? "a";
+  const fromEmail = params.get("card");
+  const current: VariationId = VARIATIONS.find((v) => v.id === (requested ?? fromEmail))?.id ?? "a";
   const introParam = params.get("intro");
 
   // First-visit opening: the page mounts when the intro starts revealing it, so the
@@ -308,10 +310,16 @@ const HappyHolidays = () => {
     if (shouldPlayIntro(current, introParam)) {
       setPageShown(false);
       setIntro((prev) => ({ v: current, n: (prev?.n ?? 0) + 1 }));
+    } else {
+      // Switched away mid-opening to a version that has none: clear it now.
+      setIntro(null);
+      setPageShown(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
   const replay = () => {
+    // Same rule as the first visit: no opening for reduced-motion visitors.
+    if (!shouldPlayIntro(current, "1")) return;
     setPageShown(false);
     setIntro((prev) => ({ v: current, n: (prev?.n ?? 0) + 1 }));
   };

@@ -37,6 +37,7 @@ const SnowGlobe = forwardRef<GlobeHandle, { size?: string; onShake?: () => void 
   const sweep = useRef<HTMLDivElement>(null);
   const plate = useRef<HTMLDivElement>(null);
   const wobbleTl = useRef<gsap.core.Timeline | null>(null);
+  const glint = useRef<gsap.core.Tween | null>(null);
 
   const { contextSafe } = useGSAP(
     () => {
@@ -45,7 +46,8 @@ const SnowGlobe = forwardRef<GlobeHandle, { size?: string; onShake?: () => void 
       // Clear the stylesheet's starting offset so GSAP owns the glint's transform outright.
       gsap.set(sweep.current, { x: 0, xPercent: -160, rotation: 20 });
       // The glint that crosses the glass every few seconds.
-      gsap.fromTo(sweep.current, { xPercent: -160, rotation: 20 }, { xPercent: 420, rotation: 20, duration: 2.2, ease: "power2.inOut", repeat: -1, repeatDelay: 6.5, delay: 3 });
+      // One looping tween owns it; the landing and each shake restart it rather than racing it.
+      glint.current = gsap.fromTo(sweep.current, { xPercent: -160, rotation: 20 }, { xPercent: 420, rotation: 20, duration: 2.2, ease: "power2.inOut", repeat: -1, repeatDelay: 6.5, delay: 3 });
 
       // Pointer tilt: quickTo re-targets one tween per property instead of spinning a frame loop.
       const ease = { duration: 0.9, ease: "power3.out" };
@@ -91,8 +93,8 @@ const SnowGlobe = forwardRef<GlobeHandle, { size?: string; onShake?: () => void 
     wobbleTl.current?.kill();
     wobbleTl.current = gsap
       .timeline()
-      .to(wobble.current, { keyframes: { rotation: [0, -6, 4.5, -2.8, 1.5, -0.6, 0], easeEach: "sine.inOut" }, duration: 1.15, ease: "none" })
-      .fromTo(sweep.current, { xPercent: -160, rotation: 20 }, { xPercent: 420, duration: 0.9, ease: "power2.out" }, 0.05);
+      .to(wobble.current, { keyframes: { rotation: [0, -6, 4.5, -2.8, 1.5, -0.6, 0], easeEach: "sine.inOut" }, duration: 1.15, ease: "none" });
+    glint.current?.restart();
   });
 
   // Press and release: the globe gives a little under the finger and springs back.
@@ -113,7 +115,7 @@ const SnowGlobe = forwardRef<GlobeHandle, { size?: string; onShake?: () => void 
         .add(() => snow.current?.shake(), "<")
         .to(drop.current, { scaleY: 1, scaleX: 1, duration: 0.9, ease: "elastic.out(1, 0.35)" })
         .to(wobble.current, { keyframes: { rotation: [0, 2.4, -1.4, 0.6, 0], easeEach: "sine.inOut" }, duration: 0.9, ease: "none" }, "<")
-        .fromTo(sweep.current, { xPercent: -160, rotation: 20 }, { xPercent: 420, duration: 1.1, ease: "power2.inOut" }, "<0.15")
+        .add(() => glint.current?.restart(), "<0.15")
         // light catches the brass nameplate once the globe has settled
         .fromTo(plate.current, { filter: "brightness(1)" }, { filter: "brightness(1.9)", duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, "<0.5");
       return tl;
