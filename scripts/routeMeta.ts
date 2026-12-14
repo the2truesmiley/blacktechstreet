@@ -29,7 +29,7 @@ export const routeMeta: Record<string, { title: string; description: string; url
   "/thought-leadership/value-native-ai": { title: "Value-Native AI | Tyrance Billingsley II | Black Tech Street", description: "Value-Native AI, a research paper by Tyrance Billingsley II, Founder & CEO of Black Tech Street." },
   "/hq/parking": { title: "HQ Parking | Black Tech Street", description: "Parking directions and map for visitors to Black Tech Street headquarters in Greenwood, Tulsa." },
   "/GEMinvite": { title: "You're Invited | Black Tech Street", description: "An invitation from Black Tech Street in Greenwood, Tulsa." },
-  "/holidays": { title: "Happy Holidays | Black Tech Street", description: "Happy holidays from all of us at Black Tech Street in Greenwood, Tulsa." },
+  "/holidays": { title: "Happy Holidays | Black Tech Street", description: "Happy holidays from all of us at Black Tech Street." },
   "/TCCAI2026": { title: "Thanks For Listening! | Black Tech Street", description: "Share your contact information to stay connected with Black Tech Street." },
   "/aspire-nvidia": { title: "ASPIRE x NVIDIA | Black Tech Street", description: "Black Tech Street and NVIDIA ASPIRE skills-building session." },
   "/privacy": { title: "Privacy Policy | Black Tech Street", description: "How Black Tech Street collects, uses, and protects your information." },
