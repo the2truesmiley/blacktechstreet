@@ -30,6 +30,8 @@ export const holidayStyles = `
   @keyframes hol-drop { 0% { opacity: 0; transform: translateY(-40px) scale(.92) } 60% { opacity: 1; transform: translateY(6px) scale(1.01) } 80% { transform: translateY(-2px) } 100% { opacity: 1; transform: none } }
   @keyframes hol-wobble { 0%, 100% { transform: rotate(0) } 20% { transform: rotate(-4deg) } 45% { transform: rotate(3deg) } 70% { transform: rotate(-1.5deg) } }
   @keyframes hol-breathe { 0%, 100% { opacity: .55; transform: scale(1) } 50% { opacity: 1; transform: scale(1.06) } }
+  @keyframes hol-sweep { 0% { transform: translateX(-160%) rotate(20deg) } 28%, 100% { transform: translateX(420%) rotate(20deg) } }
+  @keyframes hol-bokeh { 0%, 100% { opacity: var(--o, .3); transform: scale(1) } 50% { opacity: calc(var(--o, .3) * .45); transform: scale(.92) } }
   @keyframes hol-grid { from { transform: translateY(0) } to { transform: translateY(48px) } }
   @keyframes hol-pulse { 0% { stroke-dashoffset: .08 } 70%, 100% { stroke-dashoffset: -1 } }
   .hol-on { opacity: 0; animation: hol-on 1s ease-out forwards; }
@@ -49,13 +51,15 @@ export const holidayStyles = `
   .hol-drop { opacity: 0; animation: hol-drop 1.1s cubic-bezier(.2,.8,.2,1) .35s forwards; }
   .hol-wobble { animation: hol-wobble .9s ease-out; }
   .hol-breathe { animation: hol-breathe 4s ease-in-out infinite; }
+  .hol-sweep { transform: translateX(-160%) rotate(20deg); animation: hol-sweep 8s ease-in-out 2.6s infinite; will-change: transform; }
+  .hol-bokeh { opacity: var(--o, .3); animation: hol-bokeh var(--t, 7s) ease-in-out infinite; will-change: transform, opacity; }
   .hol-grid { will-change: transform; animation: hol-grid 1.6s linear infinite; }
   .hol-pulse { stroke-dasharray: .08 1.2; stroke-dashoffset: .08; animation: hol-pulse 4.5s cubic-bezier(.4,0,.2,1) 3s infinite; }
   @media (prefers-reduced-motion: reduce) {
     .hol-on, .hol-draw, .hol-fade, .hol-rise, .hol-sky, .hol-letter, .hol-wipe-shimmer, .hol-neon-on, .hol-drop {
       animation: none; opacity: var(--o, 1); stroke-dashoffset: 0; transform: none; clip-path: none;
     }
-    .hol-twinkle, .hol-beacon, .hol-aurora, .hol-star, .hol-wobble, .hol-breathe, .hol-grid, .hol-pulse, .hol-on.hol-flicker { animation: none; }
+    .hol-twinkle, .hol-beacon, .hol-sweep, .hol-bokeh, .hol-aurora, .hol-star, .hol-wobble, .hol-breathe, .hol-grid, .hol-pulse, .hol-on.hol-flicker { animation: none; }
     .hol-star, .hol-pulse { display: none; }
   }
 `;

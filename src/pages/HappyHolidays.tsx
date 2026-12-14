@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Share2, Check, Hand } from "lucide-react";
 import btsLogo from "@/assets/logo_bts_wordmark_glow.webp";
 import { useSEO } from "@/hooks/useSEO";
-import Snowfall, { type SnowHandle } from "@/components/holiday/Snowfall";
+import Snowfall from "@/components/holiday/Snowfall";
+import SnowGlobe from "@/components/holiday/SnowGlobe";
 import TulsaSkyline from "@/components/holiday/TulsaSkyline";
 import { holidayStyles } from "@/components/holiday/holidayUtils";
 
@@ -146,36 +147,43 @@ function CityLights() {
   );
 }
 
+/* Out-of-focus holiday lights in the room behind the globe. Plain radial gradients
+   (no blur filter), animating only opacity and scale. */
+const BOKEH: [number, number, number, string, number][] = [
+  [8, 18, 120, "16,185,129", 0.35], [88, 14, 90, "252,211,77", 0.3], [18, 62, 70, "239,68,68", 0.22],
+  [80, 58, 140, "16,185,129", 0.25], [94, 82, 80, "252,211,77", 0.28], [4, 88, 110, "252,211,77", 0.2],
+  [30, 8, 60, "255,255,255", 0.16], [66, 6, 70, "16,185,129", 0.22], [50, 92, 160, "16,185,129", 0.16],
+  [72, 34, 46, "239,68,68", 0.18], [22, 36, 40, "255,255,255", 0.14],
+];
+
+function Bokeh() {
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+      {BOKEH.map(([x, y, size, rgb, o], i) => (
+        <div
+          key={i}
+          className="hol-bokeh absolute rounded-full"
+          style={{
+            left: `${x}%`, top: `${y}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2,
+            background: `radial-gradient(closest-side, rgba(${rgb},0.9), rgba(${rgb},0.35) 60%, rgba(${rgb},0) 100%)`,
+            ["--o" as string]: o, ["--t" as string]: `${6 + (i % 4) * 1.7}s`, animationDelay: `${-i * 1.3}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /* B · Snow Globe: Tulsa inside a glass globe; tap it to shake the snow. */
-function SnowGlobe() {
-  const snow = useRef<SnowHandle>(null);
-  const globe = useRef<HTMLDivElement>(null);
-  const shake = () => {
-    snow.current?.shake();
-    // Restart the wobble without remounting the globe (which would reset the scene).
-    const el = globe.current;
-    if (!el) return;
-    el.classList.remove("hol-wobble");
-    void el.offsetWidth;
-    el.classList.add("hol-wobble");
-  };
-
-  // Shake once on arrival so visitors see what the globe does.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setTimeout(shake, 1700);
-    return () => window.clearTimeout(t);
-  }, []);
-
+function SnowGlobeCard() {
   return (
     <main className="relative min-h-[100svh] overflow-hidden bg-[#040812] text-white">
       <div
         className="absolute inset-0"
-        style={{ background: "radial-gradient(60% 50% at 50% 58%, rgba(16,185,129,0.18), transparent 70%), linear-gradient(180deg,#03060f,#0a1628)" }}
+        style={{ background: "radial-gradient(70% 55% at 50% 55%, #0d2036 0%, #060c18 60%, #03050b 100%)" }}
       />
-      <Stars seed={11} className="opacity-60" />
-      <div className="hol-breathe pointer-events-none absolute left-1/2 top-[52%] h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.22),transparent)]" />
-      <Snowfall density={0.35} />
+      <Bokeh />
+      <Snowfall density={0.3} />
 
       <div className="relative z-30 mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center px-6 pb-16 pt-[5vh] text-center">
         <Logo className="hol-rise w-36 sm:w-44" />
@@ -186,43 +194,16 @@ function SnowGlobe() {
           </span>
         </h1>
 
-        <div className="hol-drop mt-6 flex flex-col items-center">
-          <button
-            type="button"
-            onClick={shake}
-            aria-label="Shake the snow globe"
-            className="relative aspect-square w-[min(78vw,360px)] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            <div ref={globe} className="absolute inset-0 origin-bottom">
-              <div className="absolute inset-0 overflow-hidden rounded-full bg-[linear-gradient(180deg,#071021_0%,#0b1c36_60%,#10294a_100%)]">
-                <div className="absolute inset-x-0 bottom-0 h-[40%] bg-[radial-gradient(80%_100%_at_50%_100%,rgba(16,185,129,0.25),transparent)]" />
-                <TulsaSkyline viewBox="780 60 840 540" className="absolute inset-x-0 bottom-0 h-[78%] w-full" />
-                <Snowfall ref={snow} fixed={false} density={3.2} />
-              </div>
-              {/* glass */}
-              <div className="pointer-events-none absolute inset-0 rounded-full border border-white/25 shadow-[inset_0_0_40px_rgba(255,255,255,0.12),inset_-18px_-24px_60px_rgba(0,0,0,0.45),0_30px_80px_rgba(16,185,129,0.15)]" />
-              <div className="pointer-events-none absolute left-[14%] top-[9%] h-[34%] w-[22%] rotate-[24deg] rounded-full bg-gradient-to-b from-white/30 to-transparent blur-[2px]" />
-              <div className="pointer-events-none absolute bottom-[16%] right-[12%] h-[8%] w-[8%] rounded-full bg-white/15 blur-sm" />
-            </div>
-          </button>
-          {/* base */}
-          <div className="-mt-6 flex h-16 w-[min(62vw,320px)] flex-col items-center bg-[linear-gradient(180deg,#1b2436,#0b111c)] shadow-2xl [clip-path:polygon(8%_0,92%_0,100%_100%,0_100%)]">
-            <div className="h-[3px] w-full bg-gradient-to-r from-emerald-500/0 via-emerald-400 to-emerald-500/0" />
-            {/* engraved brass nameplate */}
-            <div className="mt-3.5 rounded-[3px] border border-amber-200/25 bg-[linear-gradient(180deg,#3b301b,#1f180c)] px-3 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(0,0,0,0.6)]">
-              <span className="block bg-[linear-gradient(180deg,#fef3c7,#e0b354_60%,#b8862f)] bg-clip-text font-display text-[10px] font-bold uppercase tracking-[0.2em] text-transparent sm:text-[11px]">
-                Black Tech Street
-              </span>
-            </div>
-          </div>
+        <div className="hol-drop mt-5">
+          <SnowGlobe />
         </div>
 
-        <p className="hol-rise mt-4 inline-flex items-center gap-1.5 text-[13px] text-slate-400" style={delay(2.4)}>
+        <p className="hol-rise mt-7 inline-flex items-center gap-1.5 text-[13px] text-slate-400" style={delay(2.4)}>
           <Hand className="h-3.5 w-3.5" aria-hidden="true" />
           Tap the globe to shake the snow
         </p>
-        <Message className="mt-6" style={delay(1)} />
-        <ShareButton className="hol-rise mt-6" style={delay(1.2)} />
+        <Message className="mt-4" style={delay(1)} />
+        <ShareButton className="hol-rise mt-5" style={delay(1.2)} />
       </div>
     </main>
   );
@@ -290,7 +271,7 @@ const HappyHolidays = () => {
     <>
       <style>{holidayStyles}</style>
       {current === "a" && <CityLights />}
-      {current === "b" && <SnowGlobe />}
+      {current === "b" && <SnowGlobeCard />}
       {current === "c" && <NeonCircuit />}
 
       {/* Review switcher: shown only when a variation is named in the link (?v=a, b or c). */}

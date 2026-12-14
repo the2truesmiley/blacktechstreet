@@ -134,9 +134,11 @@ type Props = {
   /** Crop of the drawing to show (drawn on 2400 x 600, extended past both edges). */
   viewBox?: string;
   className?: string;
+  /** Colour of the background buildings (lighter where the sky behind is lighter). */
+  farFill?: string;
 };
 
-export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600", className = "" }: Props) {
+export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600", className = "", farFill = "#0f1b30" }: Props) {
   const scene = useMemo(() => {
     const rand = seeded(1921);
     const farWindows = FAR.flatMap((t) => windowsFor(t, rand, 0.18, 560));
@@ -221,7 +223,7 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
 
       {/* Far buildings */}
       <g transform="translate(0,-40)">
-        <path d={FAR.map((t) => outline(t)).join(" ")} fill="#0f1b30" />
+        <path d={FAR.map((t) => outline(t)).join(" ")} fill={farFill} />
         <path d={FAR.map((t) => snowCaps(t)[0]).join(" ")} stroke="#c8d6ee" strokeWidth={4} strokeLinecap="round" opacity={0.7} />
       </g>
       <WindowWaves wins={scene.farWindows} bandWidth={260} maxBand={6} fill="#f5c56b" scale={0.45} start={0.9} step={0.22} size={{ w: 5, h: 7, dx: 0, dy: 0 }} />

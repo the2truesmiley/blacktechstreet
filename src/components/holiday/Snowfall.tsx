@@ -12,12 +12,16 @@ type Props = {
   color?: string;
   /** Fill the viewport (fixed) or the parent element (absolute). */
   fixed?: boolean;
+  /** Share of flakes drawn as twinkling gold/green glitter (snow-globe style), 0 to 1. */
+  glitter?: number;
   className?: string;
 };
 
 type Flake = {
   x: number; y: number; vx: number; vy: number;
   r: number; depth: number; phase: number; spin: number; angle: number; a: number;
+  /** 0 = snow, 1 = gold glitter, 2 = green glitter */
+  g: 0 | 1 | 2;
 };
 
 const SPRITE = 64;
@@ -77,7 +81,27 @@ function makeSprites(color: string) {
     c.arc(h, h, h * 0.6, 0, Math.PI * 2);
     c.fill();
   });
-  return { dot, bokeh, crystal, tinted };
+  // Four-point sparkle for glitter.
+  const sparkle = (tint: string) =>
+    make((c) => {
+      c.translate(h, h);
+      c.fillStyle = tint;
+      c.shadowColor = tint;
+      c.shadowBlur = 10;
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? h - 6 : 5;
+        const a = (i * Math.PI) / 4 - Math.PI / 2;
+        c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      c.closePath();
+      c.fill();
+      c.fillStyle = "#fff";
+      c.beginPath();
+      c.arc(0, 0, 4, 0, Math.PI * 2);
+      c.fill();
+    });
+  return { dot, bokeh, crystal, tinted, gold: sparkle("#fcd34d"), green: sparkle("#6ee7b7") };
 }
 
 /**
@@ -86,7 +110,7 @@ function makeSprites(color: string) {
  * background tabs; draws a still frame for reduced-motion users.
  */
 const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
-  { density = 1.9, look = "soft", color = "#ffffff", fixed = true, className = "" },
+  { density = 1.9, look = "soft", color = "#ffffff", fixed = true, glitter = 0, className = "" },
   ref,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -119,12 +143,20 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
         spin: (Math.random() - 0.5) * 0.02,
         angle: Math.random() * Math.PI,
         a: 0.4 + depth * 0.6,
+        g: Math.random() < glitter ? (Math.random() < 0.65 ? 1 : 2) : 0,
       };
     };
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
       for (const f of flakes) {
+        if (f.g) {
+          // Glitter catches the light as it tumbles.
+          ctx.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(time * 9 + f.phase));
+          const s = 4 + f.r * 2.4;
+          ctx.drawImage(f.g === 1 ? sprites.gold : sprites.green, f.x - s / 2, f.y - s / 2, s, s);
+          continue;
+        }
         ctx.globalAlpha = f.a;
         if (look === "crystal" && f.depth > 0.74) {
           const s = f.r * 5;
@@ -186,7 +218,7 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        const terminal = 0.4 + f.depth * 1.4;
+        const terminal = (0.4 + f.depth * 1.4) * (f.g ? 0.55 : 1);
         f.vy += (terminal - f.vy) * 0.03 * dt;
         const targetVx = wind * (0.4 + f.depth) + Math.sin(time * 6 + f.phase) * 0.35;
         f.vx += (targetVx - f.vx) * 0.02 * dt;
@@ -257,7 +289,7 @@ const Snowfall = forwardRef<SnowHandle, Props>(function Snowfall(
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [density, look, color, fixed]);
+  }, [density, look, color, fixed, glitter]);
 
   return (
     <canvas
