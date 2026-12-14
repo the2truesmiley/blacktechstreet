@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Share2, Check, Hand, RotateCcw } from "lucide-react";
 import btsLogo from "@/assets/logo_bts_wordmark_glow.webp";
 import { useSEO } from "@/hooks/useSEO";
 import Snowfall from "@/components/holiday/Snowfall";
-import SnowGlobe from "@/components/holiday/SnowGlobe";
+import SnowGlobe, { type GlobeHandle } from "@/components/holiday/SnowGlobe";
 import IntroOverlay from "@/components/holiday/IntroOverlay";
 import TulsaSkyline from "@/components/holiday/TulsaSkyline";
 import { holidayStyles, shouldPlayIntro } from "@/components/holiday/holidayUtils";
@@ -40,7 +42,7 @@ function ShareButton({ className = "", style }: { className?: string; style?: CS
       type="button"
       onClick={share}
       style={style}
-      className={`inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${className}`}
     >
       {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
       {copied ? "Link copied" : "Share this card"}
@@ -58,12 +60,12 @@ function Logo({ className = "" }: { className?: string }) {
 }
 
 /** "Happy" dropping in letter by letter. */
-function Letters({ text, start = 0.2, step = 0.06 }: { text: string; start?: number; step?: number }) {
+function Letters({ text, start = 0.2, step = 0.06, letterClass = "hol-letter" }: { text: string; start?: number; step?: number; letterClass?: string }) {
   return (
     <span>
       <span className="sr-only">{text}</span>
       {[...text].map((ch, i) => (
-        <span key={i} aria-hidden="true" className="hol-letter" style={delay(start + i * step)}>
+        <span key={i} aria-hidden="true" className={letterClass} style={delay(start + i * step)}>
           {ch}
         </span>
       ))}
@@ -97,16 +99,16 @@ function useStars(seed: number) {
 }
 
 /** The card's message: a lead line, a softer wish, and a sign-off, balanced so no word hangs alone. */
-function Message({ className = "", style, signOff = "text-emerald-300/90" }: { className?: string; style?: CSSProperties; signOff?: string }) {
+function Message({ className = "", style, signOff = "text-emerald-300/90", rise = true }: { className?: string; style?: CSSProperties; signOff?: string; rise?: boolean }) {
   return (
-    <div className={`hol-rise max-w-md [text-wrap:balance] ${className}`} style={style}>
-      <p className="font-display text-lg font-medium leading-snug tracking-tight text-white sm:text-xl">
+    <div className={`${rise ? "hol-rise " : ""}max-w-md [text-wrap:balance] ${className}`} style={style}>
+      <p className="msg-line font-display text-lg font-medium leading-snug tracking-tight text-white sm:text-xl">
         Thank you for building with us this year.
       </p>
-      <p className="mt-1.5 text-[15px] leading-relaxed text-slate-300 sm:text-base">
+      <p className="msg-line mt-1.5 text-[15px] leading-relaxed text-slate-300 sm:text-base">
         Wishing you rest, warmth, and a bright new year.
       </p>
-      <p className={`mt-3 font-display text-sm font-medium ${signOff}`}>From all of us at Black Tech Street</p>
+      <p className={`msg-line mt-3 font-display text-sm font-medium ${signOff}`}>From all of us at Black Tech Street</p>
     </div>
   );
 }
@@ -175,10 +177,40 @@ function Bokeh() {
   );
 }
 
-/* B · Snow Globe: Tulsa inside a glass globe; tap it to shake the snow. */
+/* B · Snow Globe: Tulsa inside a glass globe; tap it to shake the snow.
+   The arrival is one GSAP timeline: logo, "Happy" letters, the "Holidays" wipe, the globe
+   dropping onto the table, then the message, the share button, and the tap hint. */
 function SnowGlobeCard() {
+  const root = useRef<HTMLElement>(null);
+  const globe = useRef<GlobeHandle>(null);
+  const hand = useRef<HTMLSpanElement>(null);
+
+  const { contextSafe } = useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const q = gsap.utils.selector(root);
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.from(q(".g-logo"), { autoAlpha: 0, y: 14, duration: 0.8 })
+          .from(q(".g-letter"), { autoAlpha: 0, yPercent: 55, rotation: 8, scale: 0.85, duration: 0.7, stagger: 0.05, ease: "back.out(2.2)" }, 0.15)
+          .fromTo(q(".g-holidays"), { clipPath: "inset(0% 100% 0% 0%)", autoAlpha: 0.2 }, { clipPath: "inset(0% 0% 0% 0%)", autoAlpha: 1, duration: 1.1, ease: "power3.inOut" }, 0.45);
+        if (globe.current) tl.add(globe.current.enter(), 0.5);
+        tl.from(q(".msg-line"), { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.12 }, 1.35)
+          .from(q(".g-share"), { autoAlpha: 0, y: 10, duration: 0.7 }, "-=0.45")
+          .from(q(".g-hint"), { autoAlpha: 0, y: 8, duration: 0.6 }, 2.3)
+          // the hand taps a few times to show what to do, until someone shakes the globe
+          .to(hand.current, { keyframes: { rotation: [0, -16, 6, 0], y: [0, -3, 1, 0] }, transformOrigin: "60% 90%", duration: 0.7, ease: "sine.inOut", repeat: 3, repeatDelay: 1.4 }, ">");
+      });
+    },
+    { scope: root },
+  );
+
+  const stopHint = contextSafe(() => {
+    gsap.to(hand.current, { rotation: 0, y: 0, duration: 0.2, overwrite: true });
+  });
+
   return (
-    <main className="relative min-h-[100svh] overflow-hidden bg-[#040812] text-white">
+    <main ref={root} className="relative min-h-[100svh] overflow-hidden bg-[#040812] text-white">
       <div
         className="absolute inset-0"
         style={{ background: "radial-gradient(70% 55% at 50% 55%, #0d2036 0%, #060c18 60%, #03050b 100%)" }}
@@ -187,24 +219,26 @@ function SnowGlobeCard() {
       <Snowfall density={0.3} />
 
       <div className="relative z-30 mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center px-6 pb-16 pt-[5vh] text-center">
-        <Logo className="hol-rise w-36 sm:w-44" />
-        <h1 className="mt-5 font-display text-4xl font-bold tracking-tight sm:text-6xl">
-          <Letters text="Happy" start={0.15} step={0.05} />{" "}
-          <span className="hol-wipe-shimmer bg-[linear-gradient(90deg,#6ee7b7,#ffffff,#fcd34d,#ffffff,#6ee7b7)] bg-clip-text text-transparent" style={{ ["--d" as string]: "0.45s" }}>
+        <Logo className="g-logo relative z-10 w-36 sm:w-44" />
+        <h1 className="relative z-10 mt-5 font-display text-4xl font-bold tracking-tight sm:text-6xl">
+          <Letters text="Happy" letterClass="g-letter inline-block" />{" "}
+          <span className="g-holidays hol-shimmer bg-[linear-gradient(90deg,#6ee7b7,#ffffff,#fcd34d,#ffffff,#6ee7b7)] bg-clip-text text-transparent">
             Holidays
           </span>
         </h1>
 
-        <div className="hol-drop mt-5">
-          <SnowGlobe />
+        <div className="mt-5">
+          <SnowGlobe ref={globe} onShake={stopHint} />
         </div>
 
-        <p className="hol-rise mt-7 inline-flex items-center gap-1.5 text-[13px] text-slate-400" style={delay(2.4)}>
-          <Hand className="h-3.5 w-3.5" aria-hidden="true" />
+        <p className="g-hint mt-7 inline-flex items-center gap-1.5 text-[13px] text-slate-400">
+          <span ref={hand} className="inline-flex">
+            <Hand className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
           Tap the globe to shake the snow
         </p>
-        <Message className="mt-4" style={delay(1)} />
-        <ShareButton className="hol-rise mt-5" style={delay(1.2)} />
+        <Message className="mt-4" rise={false} />
+        <ShareButton className="g-share mt-5" />
       </div>
     </main>
   );

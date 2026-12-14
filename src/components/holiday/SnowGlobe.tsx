@@ -1,84 +1,141 @@
-import { useEffect, useRef } from "react";
+import { forwardRef, useImperativeHandle, useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import Snowfall, { type SnowHandle } from "./Snowfall";
 import TulsaSkyline from "./TulsaSkyline";
+
+gsap.registerPlugin(useGSAP);
+
+export type GlobeHandle = {
+  /** Wobble the globe and stir the snow. */
+  shake: () => void;
+  /** The arrival: the globe drops onto the table, squashes, settles, and the snow kicks up.
+   *  Returned as a timeline so the page can place it inside its own sequence. */
+  enter: () => gsap.core.Timeline;
+};
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Tulsa in a snow globe: curved glass with rim light and a passing reflection,
  * a moonlit scene on a snow hill, glitter in the snow, and a lacquered pedestal.
  * Tap to shake; the globe tilts in 3D toward the pointer (or a dragging finger),
- * with the scene's layers shifting at different depths.
+ * with the scene's layers shifting at different depths. Motion runs on GSAP.
  */
-export default function SnowGlobe({ size = "w-[min(72vw,320px)]" }: { size?: string }) {
+const SnowGlobe = forwardRef<GlobeHandle, { size?: string; onShake?: () => void }>(function SnowGlobe(
+  { size = "w-[min(72vw,320px)]", onShake },
+  ref,
+) {
+  const root = useRef<HTMLDivElement>(null);
   const snow = useRef<SnowHandle>(null);
+  const drop = useRef<HTMLDivElement>(null);
   const wobble = useRef<HTMLDivElement>(null);
   const tilt = useRef<HTMLDivElement>(null);
   const far = useRef<HTMLDivElement>(null);
   const near = useRef<HTMLDivElement>(null);
+  const shadow = useRef<HTMLDivElement>(null);
+  const sweep = useRef<HTMLDivElement>(null);
+  const plate = useRef<HTMLDivElement>(null);
+  const wobbleTl = useRef<gsap.core.Timeline | null>(null);
 
-  const shake = () => {
+  const { contextSafe } = useGSAP(
+    () => {
+      if (reducedMotion()) return;
+      gsap.set(wobble.current, { transformOrigin: "50% 100%" });
+      // Clear the stylesheet's starting offset so GSAP owns the glint's transform outright.
+      gsap.set(sweep.current, { x: 0, xPercent: -160, rotation: 20 });
+      // The glint that crosses the glass every few seconds.
+      gsap.fromTo(sweep.current, { xPercent: -160, rotation: 20 }, { xPercent: 420, rotation: 20, duration: 2.2, ease: "power2.inOut", repeat: -1, repeatDelay: 6.5, delay: 3 });
+
+      // Pointer tilt: quickTo re-targets one tween per property instead of spinning a frame loop.
+      const ease = { duration: 0.9, ease: "power3.out" };
+      const rotY = gsap.quickTo(tilt.current, "rotationY", ease);
+      const rotX = gsap.quickTo(tilt.current, "rotationX", ease);
+      const farX = gsap.quickTo(far.current, "x", ease);
+      const farY = gsap.quickTo(far.current, "y", ease);
+      const nearX = gsap.quickTo(near.current, "x", ease);
+      const nearY = gsap.quickTo(near.current, "y", ease);
+      const aim = (nx: number, ny: number) => {
+        rotY(nx * 10); rotX(-ny * 7);
+        farX(nx * -10); farY(ny * -6);
+        nearX(nx * 6); nearY(ny * 3);
+      };
+      const onMove = (e: PointerEvent) => {
+        const el = tilt.current;
+        if (!el || (e.pointerType === "touch" && e.buttons === 0)) return;
+        const box = el.getBoundingClientRect();
+        const clamp = gsap.utils.clamp(-1, 1);
+        aim(
+          clamp((e.clientX - (box.left + box.width / 2)) / (window.innerWidth / 2)),
+          clamp((e.clientY - (box.top + box.height / 2)) / (window.innerHeight / 2)),
+        );
+      };
+      const onLeave = () => aim(0, 0);
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerup", onLeave, { passive: true });
+      document.addEventListener("pointerleave", onLeave);
+      return () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onLeave);
+        document.removeEventListener("pointerleave", onLeave);
+      };
+    },
+    { scope: root },
+  );
+
+  const shake = contextSafe(() => {
     snow.current?.shake();
-    const el = wobble.current;
-    if (!el) return;
-    el.classList.remove("hol-wobble");
-    void el.offsetWidth; // restart the CSS animation without remounting the scene
-    el.classList.add("hol-wobble");
-  };
+    onShake?.();
+    if (reducedMotion()) return;
+    // A damped rock on the pedestal: each swing smaller than the last, pivoting at the base.
+    wobbleTl.current?.kill();
+    wobbleTl.current = gsap
+      .timeline()
+      .to(wobble.current, { keyframes: { rotation: [0, -6, 4.5, -2.8, 1.5, -0.6, 0], easeEach: "sine.inOut" }, duration: 1.15, ease: "none" })
+      .fromTo(sweep.current, { xPercent: -160, rotation: 20 }, { xPercent: 420, duration: 0.9, ease: "power2.out" }, 0.05);
+  });
 
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-    // Shake once on arrival so visitors see what the globe does.
-    const intro = window.setTimeout(shake, 1700);
+  // Press and release: the globe gives a little under the finger and springs back.
+  const press = contextSafe(() => { if (!reducedMotion()) gsap.to(wobble.current, { scale: 0.965, duration: 0.14, ease: "power2.out" }); });
+  const release = contextSafe(() => { gsap.to(wobble.current, { scale: 1, duration: 0.7, ease: "elastic.out(1, 0.4)" }); });
 
-    // Pointer tilt, eased every frame. Only transforms change, so it stays on the compositor.
-    let raf = 0;
-    const target = { x: 0, y: 0 };
-    const cur = { x: 0, y: 0 };
-    const onMove = (e: PointerEvent) => {
-      const el = tilt.current;
-      if (!el) return;
-      if (e.pointerType === "touch" && e.buttons === 0) return;
-      const box = el.getBoundingClientRect();
-      const nx = (e.clientX - (box.left + box.width / 2)) / (window.innerWidth / 2);
-      const ny = (e.clientY - (box.top + box.height / 2)) / (window.innerHeight / 2);
-      target.x = Math.max(-1, Math.min(1, nx));
-      target.y = Math.max(-1, Math.min(1, ny));
-    };
-    const onLeave = () => { target.x = 0; target.y = 0; };
-    const frame = () => {
-      raf = requestAnimationFrame(frame);
-      // Settled: skip the style writes entirely until the pointer moves again.
-      if (Math.abs(target.x - cur.x) < 0.0005 && Math.abs(target.y - cur.y) < 0.0005) return;
-      cur.x += (target.x - cur.x) * 0.08;
-      cur.y += (target.y - cur.y) * 0.08;
-      if (tilt.current) tilt.current.style.transform = `rotateY(${cur.x * 10}deg) rotateX(${-cur.y * 7}deg)`;
-      if (far.current) far.current.style.transform = `translate3d(${cur.x * -10}px, ${cur.y * -6}px, 0)`;
-      if (near.current) near.current.style.transform = `translate3d(${cur.x * 6}px, ${cur.y * 3}px, 0)`;
-    };
-    raf = requestAnimationFrame(frame);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerup", onLeave, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
-    return () => {
-      window.clearTimeout(intro);
-      cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onLeave);
-      document.removeEventListener("pointerleave", onLeave);
-    };
-  }, []);
+  useImperativeHandle(ref, () => ({
+    shake,
+    enter: () => {
+      const tl = gsap.timeline();
+      if (reducedMotion()) return tl;
+      tl.from(drop.current, { y: -80, duration: 0.5, ease: "power2.in" })
+        .from(drop.current, { autoAlpha: 0, duration: 0.3, ease: "none" }, 0)
+        // the table shadow tightens and darkens as the globe comes down
+        .from(shadow.current, { scaleX: 0.35, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 0)
+        // impact: squash into the table, then spring back up
+        .to(drop.current, { scaleY: 0.93, scaleX: 1.04, transformOrigin: "50% 100%", duration: 0.09, ease: "power1.out" })
+        .add(() => snow.current?.shake(), "<")
+        .to(drop.current, { scaleY: 1, scaleX: 1, duration: 0.9, ease: "elastic.out(1, 0.35)" })
+        .to(wobble.current, { keyframes: { rotation: [0, 2.4, -1.4, 0.6, 0], easeEach: "sine.inOut" }, duration: 0.9, ease: "none" }, "<")
+        .fromTo(sweep.current, { xPercent: -160, rotation: 20 }, { xPercent: 420, duration: 1.1, ease: "power2.inOut" }, "<0.15")
+        // light catches the brass nameplate once the globe has settled
+        .fromTo(plate.current, { filter: "brightness(1)" }, { filter: "brightness(1.9)", duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, "<0.5");
+      return tl;
+    },
+  }));
 
   return (
-    <div className={`relative ${size} [perspective:900px]`}>
+    <div ref={root} className={`relative ${size} [perspective:900px]`}>
       {/* table: soft shadow and green light pooling under the pedestal */}
-      <div className="pointer-events-none absolute -bottom-6 left-1/2 h-14 w-[120%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,0.75),transparent)]" />
+      <div ref={shadow} className="pointer-events-none absolute -bottom-6 -left-[10%] h-14 w-[120%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,0.75),transparent)]" />
       <div className="hol-breathe pointer-events-none absolute -bottom-10 -inset-x-1/4 h-24 rounded-[50%] bg-[radial-gradient(closest-side,rgba(16,185,129,0.28),transparent)]" />
 
+      <div ref={drop} className="relative">
       <div ref={tilt} className="relative [transform-style:preserve-3d]" style={{ willChange: "transform" }}>
         <div ref={wobble} className="relative origin-bottom">
           <button
             type="button"
             onClick={shake}
+            onPointerDown={press}
+            onPointerUp={release}
+            onPointerLeave={release}
+            onPointerCancel={release}
             aria-label="Shake the snow globe"
             className="relative block aspect-square w-full rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-4 focus-visible:ring-offset-[#040812]"
           >
@@ -154,7 +211,7 @@ export default function SnowGlobe({ size = "w-[min(72vw,320px)]" }: { size?: str
             </svg>
             {/* light sweeping across the glass now and then */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
-              <div className="hol-sweep absolute -inset-y-1/4 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+              <div ref={sweep} className="absolute -inset-y-1/4 left-0 w-1/3 -translate-x-[160%] rotate-[20deg] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
             </div>
           </button>
 
@@ -190,13 +247,16 @@ export default function SnowGlobe({ size = "w-[min(72vw,320px)]" }: { size?: str
             <path d="M60,22 C110,40 290,40 340,22" stroke="#10b981" strokeOpacity="0.55" strokeWidth="1.4" fill="none" />
           </svg>
           {/* engraved brass nameplate */}
-          <div className="pointer-events-none absolute bottom-[7.5%] left-1/2 -translate-x-1/2 rounded-[3px] border border-amber-200/30 bg-[linear-gradient(180deg,#46381d,#211a0d)] px-3 py-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(0,0,0,0.7)]">
+          <div ref={plate} className="pointer-events-none absolute bottom-[7.5%] left-1/2 -translate-x-1/2 rounded-[3px] border border-amber-200/30 bg-[linear-gradient(180deg,#46381d,#211a0d)] px-3 py-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(0,0,0,0.7)]">
             <span className="block whitespace-nowrap bg-[linear-gradient(180deg,#fef3c7,#e0b354_60%,#b8862f)] bg-clip-text font-display text-[9px] font-bold uppercase tracking-[0.2em] text-transparent sm:text-[10px]">
               Black Tech Street
             </span>
           </div>
         </div>
       </div>
+      </div>
     </div>
   );
-}
+});
+
+export default SnowGlobe;
