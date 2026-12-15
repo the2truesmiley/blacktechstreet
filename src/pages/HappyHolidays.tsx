@@ -99,16 +99,20 @@ function useStars(seed: number) {
 }
 
 /** The card's message: a lead line, a softer wish, and a sign-off, balanced so no word hangs alone. */
-function Message({ className = "", style, signOff = "text-emerald-300/90", rise = true }: { className?: string; style?: CSSProperties; signOff?: string; rise?: boolean }) {
+function Message({ className = "", style, signOff = "text-emerald-300/90", rise = true, large = false }: { className?: string; style?: CSSProperties; signOff?: string; rise?: boolean; large?: boolean }) {
+  // `large` is City Lights: bigger, brighter text on a dark panel so it reads clearly over the snow and stars.
   return (
-    <div className={`${rise ? "hol-rise " : ""}max-w-md [text-wrap:balance] ${className}`} style={style}>
-      <p className="msg-line font-display text-lg font-medium leading-snug tracking-tight text-white sm:text-xl">
+    <div
+      className={`${rise ? "hol-rise " : ""}[text-wrap:balance] ${large ? "max-w-2xl rounded-2xl bg-[#040a18]/70 px-6 py-5 shadow-[0_10px_40px_rgba(0,0,0,0.45)] ring-1 ring-white/10 [text-shadow:none] sm:px-9 sm:py-6 sm:[@media(max-height:820px)]:py-5" : "max-w-md"} ${className}`}
+      style={style}
+    >
+      <p className={`msg-line font-display font-medium tracking-tight text-white ${large ? "text-2xl font-semibold leading-tight sm:text-3xl md:text-4xl md:[@media(max-height:820px)]:text-[2rem]" : "text-lg leading-snug sm:text-xl"}`}>
         Thank you for building with us this year.
       </p>
-      <p className="msg-line mt-1.5 text-[15px] leading-relaxed text-slate-300 sm:text-base">
+      <p className={`msg-line ${large ? "mt-2.5 text-lg leading-relaxed text-slate-100 sm:text-xl md:text-2xl" : "mt-1.5 text-[15px] leading-relaxed text-slate-300 sm:text-base"}`}>
         Wishing you rest, warmth, and a bright new year.
       </p>
-      <p className={`msg-line mt-3 font-display text-sm font-medium ${signOff}`}>From all of us at Black Tech Street</p>
+      <p className={`msg-line font-display font-medium ${large ? "mt-3.5 text-base font-semibold text-emerald-300 sm:text-lg md:text-xl" : `mt-3 text-sm ${signOff}`}`}>From all of us at Black Tech Street</p>
     </div>
   );
 }
@@ -134,17 +138,17 @@ function CityLights() {
       <TulsaSkyline className="hol-sky absolute inset-x-0 bottom-0 h-[46vh] min-h-[300px] w-full" />
       <Snowfall />
 
-      <div className="relative z-30 mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center px-6 pt-[7vh] text-center [text-shadow:0_2px_18px_rgba(3,6,15,0.85)]">
-        <Logo className="hol-rise w-44 sm:w-56" />
-        <h1 className="mt-8 font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl md:text-8xl">
+      <div className="relative z-30 mx-auto flex min-h-[100svh] max-w-3xl flex-col items-center px-6 pt-[7vh] [@media(max-height:820px)]:pt-[4vh] text-center [text-shadow:0_2px_18px_rgba(3,6,15,0.85)]">
+        <Logo className="hol-rise w-44 sm:w-56 sm:[@media(max-height:820px)]:w-44" />
+        <h1 className="mt-8 [@media(max-height:820px)]:mt-5 font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl md:text-8xl md:[@media(max-height:820px)]:text-7xl">
           <Letters text="Happy" start={0.25} />
           <br />
           <span className="hol-wipe-shimmer bg-[linear-gradient(90deg,#6ee7b7,#ffffff,#fcd34d,#ffffff,#6ee7b7)] bg-clip-text text-transparent [text-shadow:none]" style={{ ["--d" as string]: "0.6s" }}>
             Holidays
           </span>
         </h1>
-        <Message className="mt-7" style={delay(1.1)} />
-        <ShareButton className="hol-rise mt-8" style={delay(1.3)} />
+        <Message large className="mt-6 md:mt-7 md:[@media(max-height:820px)]:mt-5" style={delay(1.1)} />
+        <ShareButton className="hol-rise mt-6 [@media(max-height:820px)]:mt-5" style={delay(1.3)} />
       </div>
     </main>
   );
