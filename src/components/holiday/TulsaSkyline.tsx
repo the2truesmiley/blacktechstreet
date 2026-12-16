@@ -31,7 +31,7 @@ const MAIN: Tower[] = [
   { x: 1434, w: 78, h: 250, top: "steps" },
 ];
 
-/** Outline of a tower as one path, used for both the fill and the neon line drawing. */
+/** Outline of a tower as one path. */
 function outline(t: Tower, base = 600) {
   const y = base - t.h, r = t.x + t.w, cx = t.x + t.w / 2;
   switch (t.top) {
@@ -129,16 +129,10 @@ function WindowWaves({ wins, bandWidth, maxBand, fill, scale = 1, start, step, s
   );
 }
 
-type Props = {
-  mode?: "night" | "neon";
-  /** Crop of the drawing to show (drawn on 2400 x 600, extended past both edges). */
-  viewBox?: string;
-  className?: string;
-  /** Colour of the background buildings (lighter where the sky behind is lighter). */
-  farFill?: string;
-};
+/** Colour of the background buildings. */
+const FAR_FILL = "#0f1b30";
 
-export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600", className = "", farFill = "#0f1b30" }: Props) {
+export default function TulsaSkyline({ className = "" }: { className?: string }) {
   const scene = useMemo(() => {
     const rand = seeded(1921);
     const farWindows = FAR.flatMap((t) => windowsFor(t, rand, 0.18, 560));
@@ -163,53 +157,8 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
 
   const label = "Snow falling over the downtown Tulsa skyline at night";
 
-  if (mode === "neon") {
-    return (
-      <svg viewBox={viewBox} preserveAspectRatio="xMidYMax slice" className={className} role="img" aria-label={label}>
-        <defs>
-          <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="3" result="b" />
-            <feMerge>
-              <feMergeNode in="b" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <linearGradient id="neon-beam" x1="0" x2="1">
-            <stop offset="0" stopColor="#34d399" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#a7f3d0" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#34d399" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <g transform="translate(0,-40)" opacity={0.45}>
-          {FAR.map((t, i) => (
-            <path key={i} d={outline(t)} pathLength={1} className="hol-draw" style={{ animationDelay: `${0.2 + (Math.abs(t.x - 1196) / 2400) * 1.6}s` }} fill="#071322" stroke="#1f9d7a" strokeWidth={1.5} />
-          ))}
-        </g>
-        <g filter="url(#neon-glow)">
-          {MAIN.map((t, i) => (
-            <path key={i} d={outline(t)} pathLength={1} className="hol-draw" style={{ animationDelay: `${0.4 + Math.abs(t.x + t.w / 2 - 1196) / 600}s` }} fill="#050d1a" stroke="#34d399" strokeWidth={2.2} strokeLinejoin="round" />
-          ))}
-          {MAIN.flatMap((t, i) =>
-            snowCaps(t).map((d, j) => (
-              <path key={`${i}-${j}`} d={d} className="hol-fade" style={{ animationDelay: `${2 + i * 0.08}s` }} fill="none" stroke="#f0fdf4" strokeWidth={3} strokeLinecap="round" />
-            )),
-          )}
-        </g>
-        {/* Beacon sits outside the glow filter so its blinking does not re-blur the whole skyline. */}
-        <circle cx={1196} cy={154} r={9} fill="#ff4d4d" opacity={0.25} className="hol-beacon" />
-        <circle cx={1196} cy={154} r={3.5} fill="#ff6b6b" className="hol-beacon" />
-        <WindowWaves wins={scene.mainWindows} bandWidth={60} maxBand={5} fill="#6ee7b7" start={2} step={0.18} size={{ w: 3, h: 3, dx: 1, dy: 2 }} />
-        {/* Ground line with light pulses racing outward along it. */}
-        <path d="M-400,599 H2800" stroke="#34d399" strokeWidth={6} opacity={0.18} />
-        <path d="M-400,599 H2800" stroke="#34d399" strokeWidth={1.6} />
-        <path d="M1196,599 H2800" pathLength={1} stroke="url(#neon-beam)" strokeWidth={3} strokeLinecap="round" className="hol-pulse" />
-        <path d="M1196,599 H-400" pathLength={1} stroke="#a7f3d0" strokeWidth={3} strokeLinecap="round" className="hol-pulse" />
-      </svg>
-    );
-  }
-
   return (
-    <svg viewBox={viewBox} preserveAspectRatio="xMidYMax slice" className={className} role="img" aria-label={label}>
+    <svg viewBox="0 0 2400 600" preserveAspectRatio="xMidYMax slice" className={className} role="img" aria-label={label}>
       <defs>
         <linearGradient id="hol-ground" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f1f6ff" />
@@ -223,7 +172,7 @@ export default function TulsaSkyline({ mode = "night", viewBox = "0 0 2400 600",
 
       {/* Far buildings */}
       <g transform="translate(0,-40)">
-        <path d={FAR.map((t) => outline(t)).join(" ")} fill={farFill} />
+        <path d={FAR.map((t) => outline(t)).join(" ")} fill={FAR_FILL} />
         <path d={FAR.map((t) => snowCaps(t)[0]).join(" ")} stroke="#c8d6ee" strokeWidth={4} strokeLinecap="round" opacity={0.7} />
       </g>
       <WindowWaves wins={scene.farWindows} bandWidth={260} maxBand={6} fill="#f5c56b" scale={0.45} start={0.9} step={0.22} size={{ w: 5, h: 7, dx: 0, dy: 0 }} />
